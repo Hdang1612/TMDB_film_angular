@@ -1,8 +1,18 @@
 @use "../../../../assets/styles/abtracts/mixin" as *;
 @use "../../../../assets/styles/base/variables" as *;
 .header-container {
-  @include flexbox($justify: center);
+  @include flexbox($justify: center, $align: center);
   width: 100vw;
+  position: relative;
+  .menu-btn {
+    // margin-right: auto;
+    display: none;
+    img {
+      width: 3rem;
+      height: auto;
+      cursor: pointer;
+    }
+  }
 }
 
 .header {
@@ -131,4 +141,109 @@
 }
 .hide {
   transform: translateY(-100%);
+}
+
+.sidebar {
+  @include text-style($fsize: 1.4rem);
+  width: 30%;
+  height: 100vh;
+  background: #111;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  left: -30% !important;
+  z-index: 99999;
+  top: 0;
+  left: 0;
+  padding-top: 2rem;
+  transition: all 0.3s ease-in-out;
+  &__logo {
+    padding: 3rem;
+    img {
+      width: 180px;
+    }
+  }
+
+  &__menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    .sidebar__item {
+      // padding: 12px 16px;
+      cursor: pointer;
+
+      > a {
+        color: #fff;
+        text-decoration: none;
+        padding: 2rem 3rem;
+        @include flexbox($justify: space-between);
+        img {
+          width: 1.4rem;
+          height: auto;
+        }
+      }
+
+      &:hover {
+        background: #222;
+      }
+    }
+
+    .sidebar__submenu {
+      display: none;
+      // padding-left: 20px;
+      background: #222;
+      transition: all 0.2s ease;
+
+      li {
+        a {
+          display: block;
+          width: 100%;
+          padding: 2rem 3rem;
+          // padding: 2rem 0;
+          color: #ccc;
+          text-decoration: none;
+
+          &:hover {
+            color: #fff;
+            font-weight: 800;
+          }
+        }
+        .active {
+          color: #fff;
+          font-weight: 800;
+        }
+      }
+    }
+    .open {
+      display: block;
+    }
+  }
+}
+
+.sidebar-open {
+  left: 0 !important;
+}
+
+@include xl {
+  .header {
+    max-width: $maxw-lg;
+  }
+}
+
+@include lg {
+  .header-container {
+  }
+  .header {
+    .menu-btn {
+      display: block;
+    }
+    // display: none;
+    .header__logo,
+    .header__menu,
+    .header__icon {
+      display: none;
+    }
+  }
 }
