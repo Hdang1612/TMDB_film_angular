@@ -97,6 +97,9 @@
   </div>
 </div>
 <div class="sidebar" #sidebar [ngClass]="{ 'sidebar-open': isSidebarOpen }">
+  <button class="sidebar__close-btn" (click)="toggleSideBar($event)">
+    <img src="assets/icons/close.svg" alt="" />
+  </button>
   <div class="sidebar__logo">
     <a [routerLink]="['/']">
       <img src="./assets/images/Logo.png" alt="Logo" />

@@ -10,7 +10,7 @@
 
   .sub-container {
     width: 100%;
-    padding: 0 41.2rem;
+    // padding: 0 41.2rem;
     position: absolute;
     bottom: -6.4rem;
     color: $absolute-white;
@@ -138,5 +138,48 @@
 }
 
 @include xl {
-  
+  .home-content-container {
+    .home-content {
+      max-width: $maxw-lg;
+    }
+  }
+}
+
+@include lg {
+  .home-content-container {
+    .home-content {
+      max-width: $maxw-md;
+    }
+  }
+  .banner-container {
+    .sub-container {
+      .sub-title {
+        display: none;
+      }
+      .btn {
+      }
+    }
+  }
+
+  .home-content {
+    .section {
+      .section-heading__text {
+        @include text-style($color: $absolute-white, $fsize: 1.4rem);
+      }
+      .editor-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+    }
+  }
+}
+
+@include sm {
+  .home-content-container {
+    .home-content {
+      max-width: $maxw-sm;
+    }
+  }
 }

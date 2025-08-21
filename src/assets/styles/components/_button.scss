@@ -1,5 +1,5 @@
 @use "../base/variables" as *;
-// @use "../abstracts/mixin" as *;
+@use "../abtracts/mixin" as *;
 
 .btn {
   border-radius: 0.8rem;
@@ -14,4 +14,11 @@
   font-family: $font-family-base;
   font-size: 1.8rem;
   cursor: pointer;
+}
+
+@include lg {
+  .btn {
+    font-size: 1.4rem;
+    padding: 1.2rem 1.8rem;
+  }
 }

@@ -21,7 +21,7 @@
     @include flexbox($justify: space-between, $align: flex-start);
   }
   &__title {
-    @include text-style($fsize: 2rem, $fweight: 600, $color: $absolute-white);
+    @include text-style($fsize: 2rem, $fweight: 800, $color: $absolute-white);
     margin-bottom: 2.4rem;
   }
   ul {
@@ -31,11 +31,17 @@
     @include text-style($fsize: 1.8rem);
     cursor: pointer;
     &:hover {
-      color: $absolute-white;
+      color: $grey-65;
     }
   }
   &__icons {
     @include flexbox($gap: 2rem);
+    .icon-btn {
+      cursor: pointer;
+      &:hover {
+        opacity: 0.7;
+      }
+    }
   }
   &__policy {
     border-top: 0.1rem solid #262626;
@@ -48,6 +54,48 @@
       li :hover {
         color: $absolute-white;
       }
+    }
+  }
+}
+
+@include xl {
+  .footer {
+    max-width: $maxw-lg;
+    &__grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+}
+@include md {
+  .footer {
+    max-width: $maxw-md;
+    padding: 5rem 0;
+    gap: 3rem;
+    &__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    &__title {
+      margin-bottom: 1rem;
+    }
+    &__policy {
+      @include text-style($fsize: 1.2rem);
+    }
+  }
+}
+@include sm {
+  .footer {
+    max-width: $maxw-sm;
+    &__grid {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    &__policy {
+      @include flexbox($direction: column, $gap: 2rem, $align: flex-start);
     }
   }
 }

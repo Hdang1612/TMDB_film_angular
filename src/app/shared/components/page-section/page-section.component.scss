@@ -3,12 +3,12 @@
 .section {
   @include flexbox($direction: column, $align: flex-start, $gap: 2rem);
   margin-bottom: 8rem;
-  .editor-grid {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem 3rem;
-  }
+  // .editor-grid {
+  //   width: 100%;
+  //   display: grid;
+  //   grid-template-columns: 1fr 1fr;
+  //   gap: 1rem 3rem;
+  // }
 }
 .section-heading {
   @include flexbox();
@@ -119,4 +119,24 @@
 
 .sub-nav {
   @include text-style($fweight: 600);
+}
+
+@include lg {
+  .section {
+    margin-bottom: 4rem;
+    .section-heading {
+      &__text {
+        @include text-style($color: $absolute-white, $fsize: 1.4rem);
+        margin-right: 2rem;
+      }
+      &__btn-group {
+        .trending-btn {
+          // border: 1px solid $absolute-white;
+          border-radius: 3rem;
+          padding: 0.2rem 1.4rem;
+          cursor: pointer;
+        }
+      }
+    }
+  }
 }
