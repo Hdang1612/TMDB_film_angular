@@ -156,3 +156,16 @@
     }
   }
 }
+
+@include lg {
+  .card-container {
+    min-width: 18rem;
+    width: 18rem;
+    min-height: 40rem !important;
+    .img-container {
+      min-height: 0px !important;
+      .rating-percent-container {
+      }
+    }
+  }
+}

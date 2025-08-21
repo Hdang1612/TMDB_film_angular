@@ -71,3 +71,51 @@
     }
   }
 }
+
+@include md {
+  .movie-list-container {
+    padding-top: 8rem;
+    width: 100%;
+    max-width: $maxw-md;
+    margin: auto;
+    .content {
+      @include flexbox($gap: 2rem, $direction: column, $align: flex-start);
+      .filter-bar-container {
+        width: 100%;
+      }
+      .movie-list {
+        width: 100%;
+      }
+    }
+  }
+  .film-list {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 3rem 1rem;
+  }
+}
+
+// @include md {
+//   .movie-list-container {
+//     padding-top: 8rem;
+//     width: 100%;
+//     max-width: $maxw-sm;
+//     margin: auto;
+//     .content {
+//       @include flexbox($gap: 2rem, $direction: column, $align: flex-start);
+//       .filter-bar-container {
+//         width: 100%;
+//       }
+//       .movie-list {
+//         width: 100%;
+//       }
+//     }
+//   }
+//   .film-list {
+//     width: 100%;
+//     display: grid;
+//     grid-template-columns: 1fr;
+//     gap: 3rem 4rem;
+//   }
+// }

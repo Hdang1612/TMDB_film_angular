@@ -13,7 +13,7 @@ import { TvService } from 'src/app/features/tv/services/movie.service';
 export class FilterBarComponent implements OnInit {
   filterSections = FILTER_SECTIONS.map((item) => ({
     ...item,
-    isOpen: true,
+    isOpen: false,
   }));
   filterForm!: FormGroup;
   @Input() mediaType: 'movie' | 'tv' = 'movie';
