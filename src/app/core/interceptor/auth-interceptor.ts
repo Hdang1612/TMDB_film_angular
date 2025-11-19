@@ -6,7 +6,7 @@ import {
   HttpRequest,
 } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, tap, timeout } from 'rxjs';
+import { catchError, Observable, tap, throwError, timeout } from 'rxjs';
 import { environment } from 'src/environments/environment';
 export const DEFAULT_TIMEOUT = 30000;
 @Injectable()
@@ -31,6 +31,25 @@ export class AthInterceptor implements HttpInterceptor {
           // console.error('❌ HTTP error:', error.message);
         },
       })
+      // catchError((error: HttpErrorResponse) => {
+      //   if (error.status === 401) {
+      //     // Nếu là login / refresh mà vẫn 401 thì khỏi refresh nữa
+      //     if (
+      //       req.url.includes('/auth/login') ||
+      // req.url.includes('/auth/refresh')
+      //     ) {
+      //       this.handleAuthError();
+      //       return throwError(() => error);
+      //     }
+
+      //     return this.handle401Error(authReq, next);
+      //   } else if (error.status === 403) {
+      //     this.toast.error('Bạn không có quyền truy cập');
+      //   } else if (error.status >= 500) {
+      //     this.toast.error('Lỗi hệ thống, vui lòng thử lại sau');
+      //   }
+      //   return throwError(() => error);
+      // })
     );
   }
 }
