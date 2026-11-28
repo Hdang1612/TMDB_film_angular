@@ -1,0 +1,51 @@
+<div class="review-container" *ngIf="vm$ | async as vm">
+  <div class="write-review-wrapper">
+    <button type="button" (click)="write(vm.id)" class="write-btn">
+      <img src="assets/icons/write-icon.svg" alt="" />
+      {{ vm.draft ? "EDIT REVIEW" : "WRITE REVIEW" }}
+    </button>
+  </div>
+  <div class="review-list">
+    <div class="review-item" *ngIf="vm.draft as draft">
+      <div class="author-info">
+        <div class="author-name">
+          <p class="name">
+            Your review
+            <span *ngIf="draft.rating">· {{ draft.rating }}/10</span>
+          </p>
+          <p class="created-at">
+            Saved on this device · {{ draft.updatedAt | date : "medium" }}
+          </p>
+        </div>
+      </div>
+      <p class="content">{{ draft.content }}</p>
+    </div>
+
+    <app-loading *ngIf="vm.loading"></app-loading>
+    <app-state-message
+      *ngIf="vm.error"
+      message="Could not load reviews."
+    ></app-state-message>
+
+    <ng-container *ngIf="vm.data as data">
+      <app-state-message
+        *ngIf="!data.reviews.length"
+        message="No reviews from TMDB yet."
+      ></app-state-message>
+      <app-review-card
+        *ngFor="let review of data.reviews"
+        [reviewData]="review"
+        [movieId]="vm.id"
+        [mediaType]="mediaType"
+      ></app-review-card>
+      <app-pagination
+        *ngIf="data.totalPages > 1"
+        [currentPage]="vm.page"
+        [totalPages]="data.totalPages"
+        (pageChange)="paginate($event)"
+        (prev)="paginate(vm.page - 1)"
+        (next)="paginate(vm.page + 1)"
+      ></app-pagination>
+    </ng-container>
+  </div>
+</div>

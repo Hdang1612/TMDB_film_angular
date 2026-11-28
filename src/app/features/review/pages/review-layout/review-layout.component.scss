@@ -2,10 +2,10 @@
 @use "../../../../../assets/styles/base/variables" as *;
 
 .review-container {
-  padding: 5rem;
+  padding: 12rem 5rem 5rem;
   width: 100%;
-  height: 100vh;
-  background-color: $black-08;
+  min-height: 100vh;
+  background-color: var(--bg);
   @include flexbox($align: flex-start, $gap: 3rem);
   .film-img {
     width: 20%;
@@ -19,5 +19,23 @@
   }
   .content {
     width: 80%;
+  }
+}
+
+.film-date {
+  font-size: 1.4rem;
+  color: var(--text-muted);
+}
+
+@include md {
+  .review-container {
+    flex-direction: column;
+    padding: 9rem 1.6rem 3rem;
+    .film-img {
+      width: 12rem;
+    }
+    .content {
+      width: 100%;
+    }
   }
 }

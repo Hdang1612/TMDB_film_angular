@@ -1,0 +1,72 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <div class="hero shimmer" *ngIf="vm.loading"></div>
+
+  <ng-container *ngIf="!vm.loading">
+    <section
+      class="hero on-dark"
+      aria-label="Trending movies"
+      *ngIf="vm.data?.length; else welcome"
+      (mouseenter)="pause(true)"
+      (mouseleave)="pause(false)"
+      (focusin)="pause(true)"
+      (focusout)="pause(false)"
+    >
+      <article
+        class="slide"
+        *ngFor="let movie of vm.data; let i = index"
+        [class.active]="i === index"
+      >
+        <img class="backdrop" [src]="movie.backdrop" alt="" />
+        <div class="content">
+          <p class="eyebrow">Trending today</p>
+          <h1>{{ movie.title }}</h1>
+          <p class="facts">
+            <span class="score" *ngIf="movie.score">{{ movie.score }}%</span>
+            <span *ngIf="movie.year">{{ movie.year }}</span>
+          </p>
+          <p class="overview">{{ movie.overview }}</p>
+          <div class="buttons">
+            <button type="button" class="btn" (click)="playTrailer(movie.id)">
+              <img src="assets/icons/mini-play.svg" alt="" /> Play trailer
+            </button>
+            <a class="btn btn--ghost" [routerLink]="['/movie', movie.id]"
+              >Details</a
+            >
+          </div>
+        </div>
+      </article>
+
+      <div class="dots">
+        <button
+          type="button"
+          *ngFor="let movie of vm.data; let i = index"
+          [class.active]="i === index"
+          [attr.aria-label]="'Show ' + movie.title"
+          [attr.aria-current]="i === index"
+          (click)="go(i)"
+        ></button>
+      </div>
+    </section>
+  </ng-container>
+
+  <ng-template #welcome>
+    <section class="hero on-dark">
+      <img class="backdrop" src="assets/images/headerbg.png" alt="" />
+      <div class="content">
+        <h1>Welcome.</h1>
+        <p class="overview">
+          Millions of movies, TV shows and people to discover.
+        </p>
+        <div class="buttons">
+          <a class="btn" [routerLink]="['/movies']">Start Watching Now</a>
+        </div>
+      </div>
+    </section>
+  </ng-template>
+</ng-container>
+
+<app-trailer-modal
+  [trailerKey]="trailerKey"
+  [isTrailerModalOpen]="isTrailerModalOpen"
+  (close)="isTrailerModalOpen = false"
+></app-trailer-modal>

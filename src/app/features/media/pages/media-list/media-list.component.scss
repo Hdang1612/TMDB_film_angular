@@ -1,0 +1,48 @@
+@use "../../../../../assets/styles/abtracts/mixin" as *;
+@use "../../../../../assets/styles/base/variables" as *;
+
+.movie-list-container {
+  padding: 14rem 1.6rem 0;
+  width: 100%;
+  max-width: $maxw-xl;
+  margin: auto;
+  min-height: 80vh;
+  .header {
+    @include text-style(
+      $fsize: $heading-h4,
+      $fweight: 600,
+      $color: var(--text)
+    );
+    margin-bottom: 2rem;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+    .movie-list {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}
+
+.film-list {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 2.4rem 1.6rem;
+}
+
+// trong lưới, card co giãn theo cột thay vì rộng cố định
+:host ::ng-deep .film-list .card {
+  width: 100%;
+}
+
+@include md {
+  .movie-list-container {
+    padding-top: 8rem;
+  }
+  .film-list {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+}

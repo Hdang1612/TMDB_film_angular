@@ -5,7 +5,7 @@
   @include flexbox($gap: 2rem); //   background: #fff;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background: var(--surface);
   // padding: 1rem;
   border: 1px solid $grey-65;
   .poster {
@@ -20,7 +20,9 @@
 
   .info {
     flex-grow: 1;
-    // margin-left: 1rem;
+    min-width: 0;
+    padding: 1rem 1rem 1rem 0;
+    font-size: 1.4rem;
 
     .header {
       display: flex;
@@ -43,6 +45,10 @@
 
     .overview {
       margin-bottom: 1rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .actions {
@@ -54,14 +60,22 @@
         border: 0.1rem solid $grey-65;
         border-radius: 50%;
         cursor: pointer;
-        a {
-          @include flexbox();
-          img {
-            width: 2rem;
-            height: 2rem;
-          }
+        background: transparent;
+        img {
+          width: 2rem;
+          height: 2rem;
         }
       }
+    }
+  }
+}
+
+@include md {
+  .big-film-card {
+    gap: 1.2rem;
+    .poster img {
+      width: 90px;
+      height: 135px;
     }
   }
 }

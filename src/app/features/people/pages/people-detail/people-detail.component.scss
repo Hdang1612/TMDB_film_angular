@@ -4,6 +4,8 @@
 .container {
   width: 100%;
   @include flexbox($justify: center);
+  padding: 0 1.6rem;
+  min-height: 80vh;
   .people-detail-container {
     @include flexbox($gap: 3rem, $align: flex-start);
     width: 100%;
@@ -32,6 +34,17 @@
           }
         }
       }
+    }
+  }
+}
+
+@include md {
+  .container .people-detail-container {
+    flex-direction: column;
+    .sub-detail,
+    .main-detail {
+      width: 100%;
+      min-width: 0;
     }
   }
 }

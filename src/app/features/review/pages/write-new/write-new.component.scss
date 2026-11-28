@@ -1,0 +1,39 @@
+@use "../../../../../assets/styles/base/variables" as *;
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2rem;
+  font-size: 1.4rem;
+}
+.note {
+  color: var(--text-muted);
+}
+select,
+textarea {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  padding: 1rem;
+  font: inherit;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+.error {
+  color: var(--danger);
+}
+.actions {
+  display: flex;
+  gap: 2rem;
+}
+.link {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+}

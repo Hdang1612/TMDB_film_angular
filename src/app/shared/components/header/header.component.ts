@@ -2,26 +2,26 @@ import {
   Component,
   ElementRef,
   HostListener,
+  OnDestroy,
   OnInit,
   ViewChild,
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter } from 'rxjs';
+import { filter, Subscription } from 'rxjs';
+import { SessionService } from 'src/app/core/services/session.service';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
+  private navigation?: Subscription;
   isScrollingDown = false;
+  isScrolled = false;
   lastScrollTop = 0;
-  userData: { username: string } | null = null;
-  isSearchOpen = false;
-  searchQuery = '';
   openMenus: string[] = [];
   isSidebarOpen: boolean = false;
-  @ViewChild('searchBtn') searchBtn!: ElementRef;
   @ViewChild('sidebar') sidebar!: ElementRef;
 
   movieMenu = [
@@ -50,19 +50,15 @@ export class HeaderComponent implements OnInit {
       this.isScrollingDown = false;
     }
 
+    this.isScrolled = currentScroll > 20;
     this.lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
   }
-  @HostListener('document:click', ['$event'])
-  clickOutsideSearch(event: MouseEvent) {
-    if (
-      this.isSearchOpen &&
-      this.searchBtn.nativeElement &&
-      !this.searchBtn.nativeElement.contains(event.target)
-    )
-      this.isSearchOpen = false;
-  }
-  constructor(private router: Router, private eRef: ElementRef) {
-    this.router.events
+  constructor(private router: Router, public session: SessionService) {}
+
+  ngOnInit(): void {
+    this.onWindowScroll();
+    this.session.load();
+    this.navigation = this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
         if (this.isSidebarOpen) {
@@ -72,30 +68,22 @@ export class HeaderComponent implements OnInit {
       });
   }
 
-  ngOnInit(): void {
-    const stored = localStorage.getItem('userProfile');
-    if (stored) {
-      this.userData = JSON.parse(stored);
-    }
+  ngOnDestroy(): void {
+    this.navigation?.unsubscribe();
+    document.body.classList.remove('no-scroll');
   }
-  toggleSearch() {
-    this.isSearchOpen = !this.isSearchOpen;
+
+  logout(): void {
+    this.session.logout();
+    this.router.navigate(['/']);
   }
-  onSearch() {
-    console.log('searchhhh', this.searchQuery);
-    if (!this.searchQuery.trim()) return;
-    this.isSearchOpen = false;
-    this.router.navigate(['/search'], {
-      queryParams: { query: this.searchQuery.trim() },
-    });
-  }
+
   toggleMenu(menu: string) {
     if (this.openMenus.includes(menu)) {
       this.openMenus = this.openMenus.filter((m) => m !== menu);
     } else {
       this.openMenus.push(menu);
     }
-    console.log('toggle', this.openMenus);
   }
 
   @HostListener('document:click', ['$event'])

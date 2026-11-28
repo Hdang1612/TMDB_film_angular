@@ -1,1 +1,38 @@
-<p>write-new works!</p>
+<app-state-message
+  *ngIf="!id; else editor"
+  message="Open this page from a movie or TV show to write a review."
+></app-state-message>
+
+<ng-template #editor>
+  <form class="review-form" [formGroup]="form" (ngSubmit)="save()">
+    <h1>Write a review</h1>
+    <p class="note">
+      TMDB's API does not accept new reviews, so yours is saved only in this
+      browser.
+    </p>
+
+    <label for="rating">Your rating</label>
+    <select id="rating" formControlName="rating">
+      <option [ngValue]="null">No rating</option>
+      <option *ngFor="let value of ratings" [ngValue]="value">
+        {{ value }}/10
+      </option>
+    </select>
+
+    <label for="content">Review</label>
+    <textarea id="content" rows="10" formControlName="content"></textarea>
+    <p
+      class="error"
+      *ngIf="form.controls['content'].touched && form.controls['content'].invalid"
+    >
+      Please write at least {{ minLength }} characters.
+    </p>
+
+    <div class="actions">
+      <button type="submit" class="btn">Save</button>
+      <button type="button" class="link" *ngIf="hasDraft" (click)="remove()">
+        Delete
+      </button>
+    </div>
+  </form>
+</ng-template>

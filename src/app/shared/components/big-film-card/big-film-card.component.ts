@@ -1,62 +1,42 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Router } from '@angular/router';
-import { FavoriteReq, WatchListReq } from 'src/app/core/model/movieDetail';
-import { TrendingFilm } from 'src/app/core/model/trendingMovie';
+import { AccountList, MediaType } from 'src/app/core/model/media';
 import { GlobalFeedbackService } from 'src/app/core/services/feedback.service';
-import { MovieService } from 'src/app/features/film/services/movie.service';
+import { MediaService } from 'src/app/core/services/media.service';
 
 @Component({
   selector: 'app-big-film-card',
   templateUrl: './big-film-card.component.html',
   styleUrls: ['./big-film-card.component.scss'],
 })
-export class BigFilmCardComponent implements OnInit {
-  @Input() film!: TrendingFilm;
-  @Input() type!: 'movie' | 'tv';
-  @Input() listType!: string | null;
-  @Output() removed = new EventEmitter<string>();
+export class BigFilmCardComponent {
+  @Input() film!: any;
+  @Input() type: MediaType = 'movie';
+  /** chỉ trang favorite / watchlist mới truyền, khi đó có nút xoá */
+  @Input() listType: AccountList | null = null;
+  @Output() removed = new EventEmitter<void>();
+
   constructor(
     private router: Router,
-    private service: MovieService,
+    private media: MediaService,
     private feedBack: GlobalFeedbackService
   ) {}
 
-  ngOnInit(): void {}
-  navigate() {
-    this.router.navigate([`/${this.type}`, this.film.id]);
+  navigate(): void {
+    this.router.navigate(['/', this.type, this.film.id]);
   }
 
-  removeFavorite() {
-    const newState: FavoriteReq = {
-      media_type: this.type,
-      media_id: this.film.id + '',
-      favorite: false,
-    };
-    const newWatchListState: WatchListReq = {
-      media_type: this.type,
-      media_id: this.film.id + '',
-      watchlist: false,
-    };
-    if (this.listType === 'favorite') {
-      this.service.updateFavorite(newState).subscribe({
+  remove(): void {
+    if (!this.listType) return;
+    this.media
+      .setInList(this.listType, this.type, this.film.id, false)
+      .subscribe({
         next: (res) => {
-          this.feedBack.show(res.status_message, 'success');
+          this.feedBack.show(res.status_message);
           this.removed.emit();
         },
-        error: (err) => {
-          this.feedBack.show(err.error.status_message, 'error');
-        },
+        error: (err) =>
+          this.feedBack.show(err.error?.status_message ?? 'Failed', 'error'),
       });
-    } else if (this.listType === 'watchlist') {
-      this.service.updateWatchList(newWatchListState).subscribe({
-        next: (res) => {
-          this.feedBack.show(res.status_message, 'success');
-          this.removed.emit();
-        },
-        error: (err) => {
-          this.feedBack.show(err.error.status_message, 'error');
-        },
-      });
-    }
   }
 }

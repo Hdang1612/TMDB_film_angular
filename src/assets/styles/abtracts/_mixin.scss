@@ -9,7 +9,7 @@
 }
 
 @mixin text-style(
-  $color: $absolute-white,
+  $color: var(--text),
   $fsize: 1.8rem,
   $fstyle: normal,
   $fweight: 500,

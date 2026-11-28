@@ -1,0 +1,23 @@
+<button
+  type="button"
+  class="arrow prev"
+  aria-label="Previous"
+  [hidden]="!canPrev"
+  (click)="prev()"
+>
+  &#8249;
+</button>
+<div class="viewport" #viewport>
+  <div class="container">
+    <ng-content></ng-content>
+  </div>
+</div>
+<button
+  type="button"
+  class="arrow next"
+  aria-label="Next"
+  [hidden]="!canNext"
+  (click)="next()"
+>
+  &#8250;
+</button>

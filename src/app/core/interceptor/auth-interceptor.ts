@@ -6,50 +6,42 @@ import {
   HttpRequest,
 } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { catchError, Observable, tap, throwError, timeout } from 'rxjs';
+import { catchError, Observable, throwError, timeout } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { GlobalFeedbackService } from '../services/feedback.service';
+
 export const DEFAULT_TIMEOUT = 30000;
+
 @Injectable()
 export class AthInterceptor implements HttpInterceptor {
-  constructor() {}
+  constructor(private feedBack: GlobalFeedbackService) {}
+
   intercept(
     req: HttpRequest<any>,
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
-    const authToken = environment.apiKey;
     const authReq = req.clone({
-      headers: req.headers.set('Authorization', `Bearer ${authToken}`),
+      headers: req.headers.set('Authorization', `Bearer ${environment.apiKey}`),
     });
     return next.handle(authReq).pipe(
       timeout(DEFAULT_TIMEOUT),
-      tap({
-        next: (event) => {
-          // log hoặc xử lý response nếu cần
-          // console.log('✅ Response received');
-        },
-        error: (error: HttpErrorResponse) => {
-          // console.error('❌ HTTP error:', error.message);
-        },
+      catchError((error) => {
+        this.notify(error);
+        return throwError(() => error);
       })
-      // catchError((error: HttpErrorResponse) => {
-      //   if (error.status === 401) {
-      //     // Nếu là login / refresh mà vẫn 401 thì khỏi refresh nữa
-      //     if (
-      //       req.url.includes('/auth/login') ||
-      // req.url.includes('/auth/refresh')
-      //     ) {
-      //       this.handleAuthError();
-      //       return throwError(() => error);
-      //     }
-
-      //     return this.handle401Error(authReq, next);
-      //   } else if (error.status === 403) {
-      //     this.toast.error('Bạn không có quyền truy cập');
-      //   } else if (error.status >= 500) {
-      //     this.toast.error('Lỗi hệ thống, vui lòng thử lại sau');
-      //   }
-      //   return throwError(() => error);
-      // })
     );
+  }
+
+  // Chỉ báo lỗi hệ thống, lỗi nghiệp vụ (4xx khác) để component tự xử lý
+  private notify(error: unknown): void {
+    if (!(error instanceof HttpErrorResponse)) {
+      this.feedBack.show('The server took too long to respond', 'error');
+    } else if (error.status === 0) {
+      this.feedBack.show('Cannot reach the server', 'error');
+    } else if (error.status === 401 || error.status === 403) {
+      this.feedBack.show('TMDB token is invalid or lacks permission', 'error');
+    } else if (error.status >= 500) {
+      this.feedBack.show('Server error, please try again later', 'error');
+    }
   }
 }

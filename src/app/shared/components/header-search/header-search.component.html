@@ -1,0 +1,47 @@
+<button
+  type="button"
+  class="toggle"
+  aria-label="Search"
+  [attr.aria-expanded]="isOpen"
+  (click)="toggle()"
+>
+  <img class="theme-icon" src="assets/icons/search.svg" alt="" />
+</button>
+
+<div class="panel" *ngIf="isOpen">
+  <form (submit)="$event.preventDefault(); submit()" role="search">
+    <input
+      #input
+      type="search"
+      name="query"
+      autocomplete="off"
+      aria-label="Search movies, TV shows and people"
+      placeholder="Search movies, TV shows, people..."
+      [value]="query"
+      (input)="onType(input.value)"
+    />
+  </form>
+
+  <ul *ngIf="suggestions$ | async as suggestions">
+    <ng-container *ngIf="query.trim().length >= 2">
+      <li *ngFor="let item of suggestions">
+        <a [routerLink]="item.link" (click)="close()">
+          <img [src]="item.image" alt="" />
+          <span class="text">
+            <span class="title">{{ item.title }}</span>
+            <span class="meta"
+              >{{ item.kind }}<ng-container *ngIf="item.year">
+                · {{ item.year }}</ng-container
+              ></span
+            >
+          </span>
+        </a>
+      </li>
+      <li *ngIf="suggestions.length">
+        <button type="button" class="all" (click)="submit()">
+          See all results
+        </button>
+      </li>
+    </ng-container>
+  </ul>
+</div>

@@ -1,0 +1,44 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <div class="movie-list-container">
+    <h1 class="header">{{ vm.title }}</h1>
+    <div class="content">
+      <app-filter-bar
+        [mediaType]="mediaType"
+        [resetKey]="vm.title"
+        (filtersChange)="applyFilters($event)"
+      ></app-filter-bar>
+      <div class="movie-list">
+        <app-card-skeleton *ngIf="vm.loading" [count]="12"></app-card-skeleton>
+        <app-state-message
+          *ngIf="vm.error"
+          message="Could not load the list."
+          [retryable]="true"
+          (retry)="retry()"
+        ></app-state-message>
+
+        <ng-container *ngIf="vm.data as data">
+          <app-state-message
+            *ngIf="!data.items.length"
+            message="No results match your filters."
+          ></app-state-message>
+          <div class="film-list">
+            <app-film-card
+              *ngFor="let item of data.items"
+              [mediaType]="mediaType"
+              [cardType]="'default'"
+              [movie]="item"
+            ></app-film-card>
+          </div>
+          <app-pagination
+            *ngIf="data.totalPages > 1"
+            [currentPage]="vm.page"
+            [totalPages]="data.totalPages"
+            (pageChange)="paginate($event)"
+            (prev)="paginate(vm.page - 1)"
+            (next)="paginate(vm.page + 1)"
+          ></app-pagination>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</ng-container>

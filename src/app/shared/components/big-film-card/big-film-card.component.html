@@ -1,6 +1,6 @@
 <div class="big-film-card">
-  <div class="poster">
-    <img [src]="film.poster_path" alt="poster" />
+  <div class="poster" (click)="navigate()">
+    <img [src]="film.poster_path" [alt]="film.title || film.name" loading="lazy" />
   </div>
 
   <div class="info">
@@ -9,23 +9,24 @@
         [score]="film.vote_average"
       ></app-movie-rating-circle>
       <div class="titles" (click)="navigate()">
-        <h2>{{ type === "movie" ? film.title : film.name }}</h2>
-        <p class="release-date">{{ film.release_date | date : "longDate" }}</p>
+        <h2>{{ film.title || film.name }}</h2>
+        <p class="release-date">
+          {{ film.release_date || film.first_air_date | date : "longDate" }}
+        </p>
       </div>
     </div>
 
     <p class="overview">{{ film.overview }}</p>
 
-    <div class="actions">
-      <div class="action-item">
-        <a><img src="assets/icons/heart-fill.svg" /></a>
-      </div>
-      <!-- <div class="action-item">
-        <a><img src="assets/icons/watch-list-white.svg" /> </a>
-      </div> -->
-      <div class="action-item" (click)="removeFavorite()">
-        <a><img src="assets/icons/close.svg" /> </a>
-      </div>
+    <div class="actions" *ngIf="listType">
+      <button
+        type="button"
+        class="action-item"
+        [attr.aria-label]="'Remove from ' + listType"
+        (click)="remove()"
+      >
+        <img class="theme-icon" src="assets/icons/close.svg" alt="" />
+      </button>
     </div>
   </div>
 </div>

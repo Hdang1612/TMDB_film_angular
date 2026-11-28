@@ -10,11 +10,7 @@ const routes: Routes = [
       {
         path: '',
         loadChildren: () =>
-          import('./film/film.module').then((m) => m.FilmModule),
-      },
-      {
-        path: '',
-        loadChildren: () => import('./tv/tv.module').then((m) => m.TvModule),
+          import('./media/media.module').then((m) => m.MediaModule),
       },
       {
         path: 'person',

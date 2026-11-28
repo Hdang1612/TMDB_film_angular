@@ -1,0 +1,132 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <div class="detail-container">
+    <div class="loading" *ngIf="vm.loading">
+      <app-loading></app-loading>
+    </div>
+    <div class="loading" *ngIf="vm.error">
+      <app-state-message
+        message="Could not load this title."
+        [retryable]="true"
+        (retry)="retry()"
+      ></app-state-message>
+    </div>
+
+    <ng-container *ngIf="vm.data as view">
+      <header class="backdrop on-dark">
+        <img class="backdrop-img" [src]="view.detail.backdrop_path" alt="" />
+        <div
+          class="shade"
+          [ngStyle]="{ backgroundImage: (view.gradient$ | async) || '' }"
+        ></div>
+        <div class="hero-content">
+          <img class="poster" [src]="view.detail.poster_path" [alt]="view.title" />
+          <div class="summary">
+            <h1>{{ view.title }}</h1>
+            <p class="tag-line" *ngIf="view.detail.tagline">
+              {{ view.detail.tagline }}
+            </p>
+            <ul class="chips">
+              <li *ngFor="let chip of view.chips">{{ chip }}</li>
+            </ul>
+
+            <div class="actions">
+              <div class="score" *ngIf="view.detail.vote_average">
+                <app-movie-rating-circle
+                  [score]="view.detail.vote_average"
+                ></app-movie-rating-circle>
+                <span>User score</span>
+              </div>
+              <button type="button" class="btn" (click)="playTrailer(view.detail.id)">
+                <img src="assets/icons/mini-play.svg" alt="" /> Play trailer
+              </button>
+              <button
+                type="button"
+                class="round"
+                aria-label="Toggle favorite"
+                title="Favorite"
+                [class.on]="view.state.favorite"
+                [attr.aria-pressed]="view.state.favorite"
+                (click)="toggle('favorite', view)"
+              >
+                <img
+                  [src]="
+                    view.state.favorite
+                      ? 'assets/icons/heart-fill.svg'
+                      : 'assets/icons/heart-white.svg'
+                  "
+                  alt=""
+                />
+              </button>
+              <button
+                type="button"
+                class="round"
+                aria-label="Toggle watchlist"
+                title="Watchlist"
+                [class.on]="view.state.watchlist"
+                [attr.aria-pressed]="view.state.watchlist"
+                (click)="toggle('watchlist', view)"
+              >
+                <img
+                  [src]="
+                    view.state.watchlist
+                      ? 'assets/icons/watch-list-fill.svg'
+                      : 'assets/icons/watch-list-white.svg'
+                  "
+                  alt=""
+                />
+              </button>
+            </div>
+
+            <h2>Overview</h2>
+            <p class="overview">
+              {{ view.detail.overview || "No overview yet." }}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div class="body">
+        <div class="main">
+          <div class="tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              *ngFor="let tab of view.tabs"
+              [class.active]="tab.key === view.activeTab"
+              [attr.aria-selected]="tab.key === view.activeTab"
+              (click)="selectTab(view, tab.key)"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
+
+          <ng-container *ngFor="let section of view.sections">
+            <app-page-section
+              *ngIf="section.key === view.activeTab"
+              role="tabpanel"
+              [section]="section"
+              [sectionType]="mediaType"
+              (btnClick)="filterMedia(view, section.key, $event)"
+            ></app-page-section>
+          </ng-container>
+          <ng-container *ngFor="let section of view.sections">
+            <app-page-section
+              *ngIf="section.key === 'recommend'"
+              [section]="section"
+              [sectionType]="mediaType"
+            ></app-page-section>
+          </ng-container>
+        </div>
+        <aside class="aside">
+          <app-sub-info-sidebar [config]="view.sidebar"></app-sub-info-sidebar>
+        </aside>
+      </div>
+    </ng-container>
+  </div>
+</ng-container>
+
+<app-trailer-modal
+  [trailerKey]="trailerKey"
+  [isTrailerModalOpen]="isTrailerModalOpen"
+  (close)="isTrailerModalOpen = false"
+></app-trailer-modal>

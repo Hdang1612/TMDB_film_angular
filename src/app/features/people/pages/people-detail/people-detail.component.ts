@@ -1,101 +1,99 @@
-import { PersonService } from './../../services/person.service';
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, ParamMap } from '@angular/router';
+import { Component } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import {
+  BehaviorSubject,
+  catchError,
+  combineLatest,
+  map,
+  of,
+  switchMap,
+} from 'rxjs';
 import { PersonDetail } from 'src/app/core/model/credit';
-import { HttpParams } from '@angular/common/http';
 import { SubInfoSidebarConfig } from 'src/app/core/model/section';
-import { calculateAge } from 'src/app/core/utils/age.utils';
-import { getFullImageUrl, loadSocialLinks } from 'src/app/core/utils/img.utils';
 import { TrendingFilm } from 'src/app/core/model/trendingMovie';
+import { calculateAge } from 'src/app/core/utils/age.utils';
 import { PEOPLE_DETAIL_SECTIONS } from 'src/app/core/utils/constants/mock-data';
+import { getFullImageUrl, loadSocialLinks } from 'src/app/core/utils/img.utils';
+import { toLoadState } from 'src/app/core/utils/load-state';
+import { cloneSections } from 'src/app/core/utils/section.utils';
+import { PersonService } from '../../services/person.service';
 
 @Component({
   selector: 'app-people-detail',
   templateUrl: './people-detail.component.html',
   styleUrls: ['./people-detail.component.scss'],
 })
-export class PeopleDetailComponent implements OnInit {
-  detail!: PersonDetail;
-  subInfoSidebarConfig!: SubInfoSidebarConfig;
-  movies!: TrendingFilm[];
-  detailSection = PEOPLE_DETAIL_SECTIONS;
+export class PeopleDetailComponent {
+  private readonly reload$ = new BehaviorSubject<void>(undefined);
+
+  readonly vm$ = combineLatest([this.route.paramMap, this.reload$]).pipe(
+    switchMap(([params]) => {
+      const id = params.get('id') ?? '';
+      return combineLatest({
+        detail: this.people.getPeopleDetail(id),
+        social: this.people.getPeopleSocial(id).pipe(catchError(() => of({}))),
+        credits: this.people.getPeopleMovie(id).pipe(
+          map((res) => res.cast),
+          catchError(() => of([] as TrendingFilm[]))
+        ),
+      }).pipe(
+        map(({ detail, social, credits }) =>
+          this.toView(detail, social, credits)
+        ),
+        toLoadState()
+      );
+    })
+  );
+
   constructor(
-    private peopleService: PersonService,
+    private people: PersonService,
     private route: ActivatedRoute
   ) {}
 
-  ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
-      const id = params.get('id');
-      this.loadDetail(id);
-    });
+  retry(): void {
+    this.reload$.next();
   }
 
-  loadDetail(id: string | null) {
-    this.peopleService.getPeopleDetail(id).subscribe({
-      next: (res) => {
-        this.detail = {
-          ...res,
-          profile_path: getFullImageUrl(res.profile_path),
-        };
-        console.log('detail', this.detail);
-        this.loadPeopleMovie(id);
-        this.loadSocialIcon(id);
-        this.subInfoSidebarConfig = {
-          image: this.detail.profile_path,
-          socialLinks: [],
-          items: [
-            { label: 'Known For', value: this.detail.known_for_department },
-            { label: 'Known Credits', value: this.movies?.length },
-            {
-              label: 'Gender',
-              value: this.detail.gender === 1 ? 'Female' : 'Male',
-            },
-            {
-              label: 'Birthday',
-              value: this.detail.birthday
-                ? `${this.detail.birthday} (${calculateAge(
-                    this.detail.birthday
-                  )} years old)`
-                : 'N/A',
-            },
-            { label: 'Place of Birth', value: this.detail.place_of_birth },
-          ],
-          keywords: this.detail.also_known_as || [],
-        };
+  private toView(
+    detail: PersonDetail,
+    social: object,
+    credits: TrendingFilm[]
+  ) {
+    const works = credits.map((work) => ({
+      ...work,
+      poster_path: getFullImageUrl(work.poster_path),
+    }));
+    const data: Record<string, any[]> = {
+      bio: [detail.biography],
+      'know-for': [...works].sort((a, b) => b.popularity - a.popularity),
+      acting: [...works].sort((a, b) =>
+        (b.release_date ?? '').localeCompare(a.release_date ?? '')
+      ),
+    };
+    const sections = cloneSections(PEOPLE_DETAIL_SECTIONS);
+    sections.forEach((s) => (s.data = data[s.key] ?? []));
 
-        const section = this.detailSection.find((s) => s.key === 'bio');
-        if (section) section.data[0] = this.detail.biography;
-      },
-      
-    });
-  }
+    const sidebar: SubInfoSidebarConfig = {
+      image: getFullImageUrl(detail.profile_path),
+      socialLinks: loadSocialLinks(social),
+      keywords: detail.also_known_as ?? [],
+      items: [
+        { label: 'Known For', value: detail.known_for_department },
+        { label: 'Known Credits', value: works.length },
+        {
+          label: 'Gender',
+          value: detail.gender === 1 ? 'Female' : detail.gender === 2 ? 'Male' : 'N/A',
+        },
+        {
+          label: 'Birthday',
+          value: detail.birthday
+            ? `${detail.birthday} (${calculateAge(detail.birthday)} years old)`
+            : 'N/A',
+        },
+        { label: 'Place of Birth', value: detail.place_of_birth },
+      ],
+    };
 
-  loadSocialIcon(id: string | null) {
-    this.peopleService.getPeopleSocial(id).subscribe({
-      next: (res) => {
-        const map = loadSocialLinks(res);
-        this.subInfoSidebarConfig.socialLinks = map;
-      },
-      
-    });
-  }
-  loadPeopleMovie(id: string | null) {
-    this.peopleService.getPeopleMovie(id).subscribe({
-      next: (res) => {
-        console.log('>>', res);
-        const mapped = res.cast.map((item: TrendingFilm) => ({
-          ...item,
-          poster_path: getFullImageUrl(item.poster_path),
-        }));
-        const section = this.detailSection.find((s) => s.key === 'know-for');
-        const creditLength = this.subInfoSidebarConfig.items.find(
-          (s) => s.label === 'Known Credits'
-        );
-        if (section) section.data = mapped;
-        if (creditLength) creditLength.value = mapped.length;
-      },
-      
-    });
+    return { name: detail.name, sections, sidebar };
   }
 }

@@ -9,7 +9,6 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class PageSectionComponent implements OnInit {
   @Output() btnClick = new EventEmitter<string>();
-  @Input() isLoading: boolean | null = null;
   @Input() sectionType: 'movie' | 'tv' = 'movie';
   @Input() section: SectionModel = {
     key: '',
@@ -20,8 +19,6 @@ export class PageSectionComponent implements OnInit {
     subNav: '',
     subUrl: '',
   };
-  activeBtnIndex: number = 0;
-  selectedMenuCardId: number | null = null;
   id: string = '';
   noDataTextMap: { [key: string]: string } = {
     social: 'No reviews',
@@ -32,12 +29,8 @@ export class PageSectionComponent implements OnInit {
 
   constructor(private route: ActivatedRoute) {}
   onClickBtn(index: number) {
-    this.activeBtnIndex = index;
+    this.section.activeIndex = index;
     this.btnClick.emit(this.section.btnGroup[index].value);
-    // console.log('>>>', this.section.data);
-  }
-  handleOpenMenu(id: any) {
-    this.selectedMenuCardId = this.selectedMenuCardId === id ? null : id;
   }
 
   ngOnInit(): void {

@@ -8,7 +8,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9999;
+  z-index: 100000;
 }
 
 .modal-content {
@@ -30,4 +30,10 @@
   border: none;
   font-size: 2rem;
   cursor: pointer;
+}
+
+iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
 }

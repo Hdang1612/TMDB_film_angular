@@ -1,0 +1,58 @@
+<div class="seasons" *ngIf="vm$ | async as vm">
+  <app-loading *ngIf="vm.loading"></app-loading>
+  <app-state-message
+    *ngIf="vm.error"
+    message="Could not load seasons."
+    [retryable]="true"
+    (retry)="retry()"
+  ></app-state-message>
+
+  <ng-container *ngIf="vm.data as data">
+    <app-state-message
+      *ngIf="!data.seasons.length"
+      message="No seasons."
+    ></app-state-message>
+
+    <article class="season" *ngFor="let season of data.seasons">
+      <img [src]="season.poster_path" [alt]="season.name" loading="lazy" />
+      <div class="info">
+        <h2>{{ season.name }}</h2>
+        <p class="meta">
+          {{ season.air_date | date : "mediumDate" }} ·
+          {{ season.episode_count }} episodes
+        </p>
+        <p>{{ season.overview }}</p>
+        <button
+          type="button"
+          [attr.aria-expanded]="openSeason === season.season_number"
+          (click)="toggle(data.id, season.season_number)"
+        >
+          {{
+            openSeason === season.season_number
+              ? "Hide episodes"
+              : "Show episodes"
+          }}
+        </button>
+
+        <ng-container *ngIf="openSeason === season.season_number">
+          <ng-container *ngIf="episodes$ | async as episodes">
+            <app-loading *ngIf="episodes.loading"></app-loading>
+            <p *ngIf="episodes.error">Could not load episodes.</p>
+            <ol *ngIf="episodes.data">
+              <li *ngFor="let episode of episodes.data">
+                <h3>{{ episode.episode_number }}. {{ episode.name }}</h3>
+                <p class="meta">
+                  {{ episode.air_date | date : "mediumDate" }}
+                  <span *ngIf="episode.runtime"
+                    >· {{ episode.runtime }} min</span
+                  >
+                </p>
+                <p>{{ episode.overview }}</p>
+              </li>
+            </ol>
+          </ng-container>
+        </ng-container>
+      </div>
+    </article>
+  </ng-container>
+</div>

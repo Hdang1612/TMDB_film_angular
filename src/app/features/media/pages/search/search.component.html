@@ -1,0 +1,88 @@
+<div class="container">
+  <div class="search-list-container" *ngIf="vm$ | async as vm">
+    <h2 *ngIf="vm.query">Search results for "{{ vm.query }}"</h2>
+    <app-state-message
+      *ngIf="!vm.query"
+      message="Type something in the search box to get started."
+    ></app-state-message>
+
+    <div class="container-list" *ngIf="vm.query">
+      <nav class="side-menu">
+        <div class="heading">
+          <h2>SEARCH RESULT</h2>
+        </div>
+        <button
+          type="button"
+          class="menu-item"
+          *ngFor="let type of types"
+          [class.active]="vm.type === type"
+          (click)="select(type)"
+        >
+          {{ type | titlecase }}
+          <span *ngIf="vm.results[type] as result">({{ result.total }})</span>
+        </button>
+      </nav>
+
+      <div class="search-list">
+        <app-loading *ngIf="vm.loading"></app-loading>
+        <ng-container *ngIf="!vm.loading">
+          <ng-container *ngIf="vm.results[vm.type] as result; else failed">
+            <app-state-message
+              *ngIf="!result.items.length"
+              message="No results."
+            ></app-state-message>
+
+            <div class="search-item" *ngFor="let item of result.items">
+              <ng-container [ngSwitch]="vm.type">
+                <app-big-film-card
+                  *ngSwitchCase="'movie'"
+                  [film]="item"
+                  type="movie"
+                ></app-big-film-card>
+                <app-big-film-card
+                  *ngSwitchCase="'tv'"
+                  [film]="item"
+                  type="tv"
+                ></app-big-film-card>
+                <a
+                  *ngSwitchCase="'person'"
+                  class="simple-item"
+                  [routerLink]="['/person', item.id]"
+                >
+                  <img [src]="item.poster_path" [alt]="item.name" />
+                  <div>
+                    <p>{{ item.name }}</p>
+                    <span>{{ item.known_for_department }}</span>
+                  </div>
+                </a>
+                <div *ngSwitchCase="'collection'" class="simple-item">
+                  <img [src]="item.poster_path" [alt]="item.name" />
+                  <p>{{ item.name }}</p>
+                </div>
+                <div *ngSwitchDefault class="simple-item">
+                  <p>{{ item.name }}</p>
+                </div>
+              </ng-container>
+            </div>
+
+            <app-pagination
+              *ngIf="result.totalPages > 1"
+              [currentPage]="vm.page"
+              [totalPages]="result.totalPages"
+              (pageChange)="paginate($event)"
+              (prev)="paginate(vm.page - 1)"
+              (next)="paginate(vm.page + 1)"
+            ></app-pagination>
+          </ng-container>
+          <ng-template #failed>
+            <app-state-message
+              message="Search failed."
+              [retryable]="true"
+              (retry)="retry()"
+            ></app-state-message>
+          </ng-template>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

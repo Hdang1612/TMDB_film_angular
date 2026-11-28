@@ -4,6 +4,8 @@ export interface SectionModel {
   btnGroup: SectionBtn[];
   dataType: any;
   data: any[];
+  loading?: boolean;
+  activeIndex?: number;
   subNav: string;
   subUrl: string;
 }

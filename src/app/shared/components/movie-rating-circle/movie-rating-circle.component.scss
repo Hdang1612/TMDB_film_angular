@@ -5,7 +5,8 @@
   position: relative;
   width: 5rem;
   height: 5rem;
-  background: $black-08;
+  background: #0d1018;
+  color: #fff;
   border-radius: 50%;
   &:hover {
     transform: scale(1.05);
@@ -19,7 +20,7 @@
 
 .ring-background {
   fill: none;
-  stroke: #1a2c34;
+  stroke: #232a3d;
   stroke-width: 6;
 }
 
@@ -36,7 +37,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  @include text-style($fsize: 1.4rem, $fweight: 700);
+  @include text-style($color: #fff, $fsize: 1.4rem, $fweight: 700);
 
   span {
     font-size: 0.8rem;

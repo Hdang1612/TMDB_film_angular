@@ -2,9 +2,9 @@
 @use "../abtracts/mixin" as *;
 
 .btn {
-  border-radius: 0.8rem;
+  border-radius: var(--radius-sm);
   border: 0;
-  background: var(--Red-45, #e50000);
+  background: var(--accent);
   padding: 1.8rem 2.4rem;
   display: flex;
   align-items: center;
@@ -12,8 +12,22 @@
   color: $absolute-white;
   font-weight: 600;
   font-family: $font-family-base;
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   cursor: pointer;
+  transition: background var(--ease), transform var(--ease);
+  &:hover {
+    background: var(--accent-hover);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.16);
+  &:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
 }
 
 @include lg {

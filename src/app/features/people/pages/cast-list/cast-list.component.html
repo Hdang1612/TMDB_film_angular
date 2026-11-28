@@ -1,23 +1,40 @@
 <div class="container">
-  <div class="list-person-container">
+  <div class="list-person-container" *ngIf="vm$ | async as vm">
     <h2 class="header">Popular People</h2>
-    <div class="list-person">
-      <ng-container *ngFor="let person of result">
-        <div class="person-item" [routerLink]="['/person', person.id]">
-          <img src="{{ person.profile_path }}" class="person-img" />
+    <app-card-skeleton *ngIf="vm.loading" [count]="8"></app-card-skeleton>
+    <app-state-message
+      *ngIf="vm.error"
+      message="Could not load people."
+      [retryable]="true"
+      (retry)="paginate(vm.page)"
+    ></app-state-message>
+
+    <ng-container *ngIf="vm.data as data">
+      <div class="list-person">
+        <a
+          class="person-item"
+          *ngFor="let person of data.items"
+          [routerLink]="['/person', person.id]"
+        >
+          <img
+            [src]="person.profile_path"
+            [alt]="person.name"
+            class="person-img"
+            loading="lazy"
+          />
           <div class="person-info">
             <p class="person-name">{{ person.name }}</p>
             <p class="film-list">{{ person.list_film }}</p>
           </div>
-        </div>
-      </ng-container>
-    </div>
-    <app-pagination
-      [currentPage]="currentPage"
-      [totalPages]="totalPages"
-      (pageChange)="paginate($event)"
-      (prev)="prevPage()"
-      (next)="nextPage()"
-    ></app-pagination>
+        </a>
+      </div>
+      <app-pagination
+        [currentPage]="vm.page"
+        [totalPages]="data.totalPages"
+        (pageChange)="paginate($event)"
+        (prev)="paginate(vm.page - 1)"
+        (next)="paginate(vm.page + 1)"
+      ></app-pagination>
+    </ng-container>
   </div>
 </div>

@@ -1,0 +1,88 @@
+@use "../../../../../assets/styles/abtracts/mixin" as *;
+@use "../../../../../assets/styles/base/variables" as *;
+.container {
+  width: 100%;
+  padding: 14rem 1.6rem;
+  min-height: 80vh;
+  @include flexbox($justify: center, $align: flex-start);
+  .search-list-container {
+    width: 100%;
+    max-width: $maxw-xl;
+    h2 {
+      margin-bottom: 2rem;
+    }
+    .container-list {
+      display: flex;
+      align-items: flex-start;
+      gap: 3rem;
+      .side-menu {
+        width: 25%;
+        border: 1px solid var(--border);
+        padding: 2rem 0;
+        .heading {
+          padding: 2rem;
+        }
+        // @include flexbox($direction: column, $gap: 2rem);
+        border-radius: 2rem;
+        .menu-item {
+          width: 100%;
+          border: 0;
+          background: transparent;
+          font-family: inherit;
+          padding: 1.4rem 2rem;
+          @include flexbox($justify: space-between);
+          @include text-style();
+          cursor: pointer;
+          &:hover {
+            background-color: var(--surface-2);
+          }
+        }
+        .active {
+          background-color: var(--surface-2);
+        }
+      }
+      .search-list {
+        @include flexbox($gap: 3rem, $direction: column);
+        width: 75%;
+        min-width: 0;
+        .search-item {
+          width: 100%;
+        }
+        .simple-item {
+          @include flexbox($justify: flex-start, $gap: 2rem);
+          @include text-style();
+          img {
+            width: 6rem;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            border-radius: 0.8rem;
+          }
+        }
+      }
+    }
+  }
+}
+
+@include md {
+  .container .search-list-container .container-list {
+    flex-direction: column;
+    .side-menu {
+      width: 100%;
+      display: flex;
+      overflow-x: auto;
+      padding: 0.4rem;
+      .heading {
+        display: none;
+      }
+      .menu-item {
+        width: auto;
+        flex-shrink: 0;
+        gap: 0.4rem;
+        border-radius: 2rem;
+      }
+    }
+    .search-list {
+      width: 100%;
+    }
+  }
+}

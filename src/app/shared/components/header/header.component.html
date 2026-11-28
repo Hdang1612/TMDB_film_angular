@@ -1,18 +1,23 @@
-<div class="header-container">
-  <div class="header" [ngClass]="{ hide: isScrollingDown }">
+<div
+  class="header-bar"
+  [class.hide]="isScrollingDown"
+  [class.scrolled]="isScrolled"
+>
+  <div class="header">
     <div class="menu-btn">
       <img
         (click)="toggleSideBar($event)"
+        class="theme-icon"
         src="assets/icons/menu-bar.svg"
         alt=""
       />
     </div>
     <a class="header__logo" href="/">
-      <img src="./assets/images/Logo.png" alt="" />
+      <img class="theme-logo" src="./assets/images/Logo.png" alt="StreamVibe" />
     </a>
     <div class="header__menu">
       <ul class="menu-container">
-        <li class="menu-item menu-item--active">
+        <li class="menu-item" routerLinkActive="menu-item--active">
           <a [routerLink]="['/movies']">Movie</a>
           <div class="sub-menu movie-menu">
             <ul>
@@ -25,8 +30,8 @@
             </ul>
           </div>
         </li>
-        <li class="menu-item">
-          <a [routerLink]="['/tvs/popular']">TV Show</a>
+        <li class="menu-item" routerLinkActive="menu-item--active">
+          <a [routerLink]="['/tvs']">TV Show</a>
           <div class="sub-menu movie-menu">
             <ul>
               <li class="movie-menu-item" *ngFor="let item of tvShowMenu">
@@ -37,7 +42,7 @@
             </ul>
           </div>
         </li>
-        <li class="menu-item">
+        <li class="menu-item" routerLinkActive="menu-item--active">
           <a [routerLink]="['/person/popular']">People</a>
           <div class="sub-menu movie-menu">
             <ul>
@@ -47,50 +52,42 @@
             </ul>
           </div>
         </li>
-        <li class="menu-item"><a href="">More</a></li>
       </ul>
     </div>
     <div class="header__icon">
-      <div #searchBtn class="header__search-icon" (click)="toggleSearch()">
-        <img src="./assets/icons/search.svg" alt="" />
-        <div
-          class="header__search-box"
-          *ngIf="isSearchOpen"
-          (click)="$event.stopPropagation()"
-        >
-          <input
-            type="text"
-            placeholder="Search..."
-            [(ngModel)]="searchQuery"
-            (keydown.enter)="onSearch()"
-          />
-          <img src="assets/icons/search.svg" (click)="onSearch()" alt="" />
-        </div>
-      </div>
+      <app-theme-toggle></app-theme-toggle>
 
-      <!-- <div class="header__search-icon">
-        <img src="./assets/icons/notification.svg" alt="" />
-      </div> -->
-      <div class="header__profile-icon">
-        <img src="./assets/icons/user.svg" alt="" />
+      <app-header-search></app-header-search>
+
+      <div class="header__profile-icon" tabindex="0" aria-label="Account menu">
+        <img class="theme-icon" src="./assets/icons/user.svg" alt="" />
         <div class="profile-menu">
-          <div class="profile" [routerLink]="['/u', userData?.username]">
-            <p *ngIf="userData" class="profile-name">{{ userData.username }}</p>
-            <p class="view-profile-btn">view profile</p>
-          </div>
-          <ul>
-            <li class="profile-menu-item">
-              <a [routerLink]="['/u', userData?.username, 'favorite']"
-                >Favorite</a
-              >
-            </li>
-            <li class="profile-menu-item">
-              <a [routerLink]="['/u', userData?.username, 'watchlist']"
-                >WatchList</a
-              >
-            </li>
-            <li class="profile-menu-item"><a>Logout</a></li>
-          </ul>
+          <ng-container *ngIf="session.user$ | async as user; else signedOut">
+            <div class="profile" [routerLink]="['/u', user.username]">
+              <p class="profile-name">{{ user.username }}</p>
+              <p class="view-profile-btn">view profile</p>
+            </div>
+            <ul>
+              <li class="profile-menu-item">
+                <a [routerLink]="['/u', user.username, 'favorite']">Favorite</a>
+              </li>
+              <li class="profile-menu-item">
+                <a [routerLink]="['/u', user.username, 'watchlist']"
+                  >WatchList</a
+                >
+              </li>
+              <li class="profile-menu-item">
+                <a (click)="logout()">Logout</a>
+              </li>
+            </ul>
+          </ng-container>
+          <ng-template #signedOut>
+            <ul>
+              <li class="profile-menu-item">
+                <a (click)="session.signIn()">Sign in again</a>
+              </li>
+            </ul>
+          </ng-template>
         </div>
       </div>
     </div>
@@ -98,17 +95,17 @@
 </div>
 <div class="sidebar" #sidebar [ngClass]="{ 'sidebar-open': isSidebarOpen }">
   <button class="sidebar__close-btn" (click)="toggleSideBar($event)">
-    <img src="assets/icons/close.svg" alt="" />
+    <img class="theme-icon" src="assets/icons/close.svg" alt="" />
   </button>
   <div class="sidebar__logo">
     <a [routerLink]="['/']">
-      <img src="./assets/images/Logo.png" alt="Logo" />
+      <img class="theme-logo" src="./assets/images/Logo.png" alt="Logo" />
     </a>
   </div>
 
   <ul class="sidebar__menu">
     <li class="sidebar__item" (click)="toggleMenu('movie')">
-      <a>Movie <img src="assets/icons/chevron-right.svg" alt="" /></a>
+      <a>Movie <img class="theme-icon" src="assets/icons/chevron-right.svg" alt="" /></a>
       <ul class="sidebar__submenu" [ngClass]="{ open: isMenuOpen('movie') }">
         <li *ngFor="let item of movieMenu">
           <a
@@ -123,7 +120,7 @@
     </li>
 
     <li class="sidebar__item" (click)="toggleMenu('tv')">
-      <a>TV Show <img src="assets/icons/chevron-right.svg" alt="" /></a>
+      <a>TV Show <img class="theme-icon" src="assets/icons/chevron-right.svg" alt="" /></a>
       <ul class="sidebar__submenu" [ngClass]="{ open: isMenuOpen('tv') }">
         <li *ngFor="let item of tvShowMenu">
           <a
@@ -138,7 +135,7 @@
     </li>
 
     <li class="sidebar__item" (click)="toggleMenu('people')">
-      <a>People <img src="assets/icons/chevron-right.svg" alt="" /></a>
+      <a>People <img class="theme-icon" src="assets/icons/chevron-right.svg" alt="" /></a>
       <ul class="sidebar__submenu" [ngClass]="{ open: isMenuOpen('people') }">
         <li *ngFor="let item of peopleMenu">
           <a
@@ -149,14 +146,6 @@
           >
         </li>
       </ul>
-    </li>
-
-    <li class="sidebar__item" (click)="toggleMenu('more')">
-      <a>More <img src="assets/icons/chevron-right.svg" alt="" /></a>
-      <ul
-        class="sidebar__submenu"
-        [ngClass]="{ open: isMenuOpen('more') }"
-      ></ul>
     </li>
   </ul>
 </div>

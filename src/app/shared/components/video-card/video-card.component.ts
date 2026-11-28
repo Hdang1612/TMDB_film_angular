@@ -1,30 +1,23 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { MovieService } from '../../../features/film/services/movie.service';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-video-card',
   templateUrl: './video-card.component.html',
   styleUrls: ['./video-card.component.scss'],
 })
-export class VideoCardComponent implements OnInit {
-  @Input() videoId!: string;
+export class VideoCardComponent {
   @Input() media!: any;
-  trailerKey!: string;
-  isTrailerModalOpen: boolean = false;
-  constructor(private movieService: MovieService) {}
+  trailerKey = '';
+  isTrailerModalOpen = false;
 
-  ngOnInit() {}
-
-  getYoutubeThumbnail(): string {
-    if (this.media.type === 'video') {
-      return `https://img.youtube.com/vi/${this.media.key}/hqdefault.jpg`;
-    } else {
-      // console.log('path', this.media.file_path);
-      return this.media.file_path;
-    }
+  get thumbnail(): string {
+    return this.media.type === 'video'
+      ? `https://img.youtube.com/vi/${this.media.key}/hqdefault.jpg`
+      : this.media.file_path;
   }
-  onClickGetTrailer(id: string) {
-    this.trailerKey = id;
+
+  play(key: string): void {
+    this.trailerKey = key;
     this.isTrailerModalOpen = true;
   }
 }

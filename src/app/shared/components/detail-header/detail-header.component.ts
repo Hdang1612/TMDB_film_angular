@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { MovieDetail } from '../../../core/model/movieDetail';
-import { ActivatedRoute } from '@angular/router';
-import { MovieService } from '../../../features/film/services/movie.service';
+import { MediaType } from 'src/app/core/model/media';
+import { MovieDetail } from 'src/app/core/model/movieDetail';
+import { MediaService } from 'src/app/core/services/media.service';
 import { getBackdropGradientFromImage } from 'src/app/core/utils/backdrop-color.utils';
 import { getFullImageUrl } from 'src/app/core/utils/img.utils';
 
@@ -11,33 +11,23 @@ import { getFullImageUrl } from 'src/app/core/utils/img.utils';
   styleUrls: ['./detail-header.component.scss'],
 })
 export class DetailHeaderComponent implements OnInit {
-  @Input() id!: string | null;
-  detail!: MovieDetail;
-  backdropGradient: string = '';
-  constructor(
-    private route: ActivatedRoute,
-    private movieService: MovieService
-  ) {}
+  @Input() id!: string;
+  @Input() mediaType: MediaType = 'movie';
+  detail?: MovieDetail;
+  backdropGradient = '';
+
+  constructor(private media: MediaService) {}
 
   ngOnInit(): void {
-    this.loadDetail(this.id);
-  }
-  loadDetail(id: string | null) {
-    this.movieService.getDetail(id).subscribe({
+    this.media.getDetail(this.mediaType, this.id).subscribe({
       next: (res) => {
-        console.log('detail', res);
         this.detail = res;
-        if (this.detail.backdrop_path) {
-          getBackdropGradientFromImage(
-            getFullImageUrl(res.backdrop_path, 'w1920'),
-            (gradient) => {
-              this.backdropGradient = gradient;
-            }
-          );
-        }
-        console.log(this.backdropGradient);
+        if (!res.backdrop_path) return;
+        getBackdropGradientFromImage(
+          getFullImageUrl(res.backdrop_path, 'w1920'),
+          (gradient) => (this.backdropGradient = gradient)
+        );
       },
-      
     });
   }
 }

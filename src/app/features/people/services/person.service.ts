@@ -1,54 +1,33 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { catchError, Observable, throwError } from 'rxjs';
-import { TrendingFilmResponse } from '../../../core/model/trendingMovie';
-import { environment } from 'src/environments/environment';
+import { Observable } from 'rxjs';
 import { PeopleResponse, PersonDetail } from 'src/app/core/model/credit';
+import { TrendingFilm } from 'src/app/core/model/trendingMovie';
+import { environment } from 'src/environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class PersonService {
-  options = {
-    headers: new HttpHeaders({
-      'Content-Type': 'application/json',
-      // 'api-key': environment.apiKey,
-    }),
-  };
-  langParam = new HttpParams().set('language', 'en-US');
-  private handleError() {
-    return (error: any) => {
-      return throwError(() => error);
-    };
-  }
   constructor(private http: HttpClient) {}
-  getPopularPeople(page: number): Observable<PeopleResponse> {
-    return this.http
-      .get<PeopleResponse>(`${environment.baseUrlMovie}person/popular`, {
-        ...this.options,
-        params: this.langParam.set('page', page),
-      })
-      .pipe(catchError(this.handleError()));
-  }
-  getPeopleDetail(id: string | null): Observable<PersonDetail> {
-    return this.http
-      .get<PersonDetail>(`${environment.baseUrlMovie}person/${id}`, {
-        ...this.options,
-        params: this.langParam,
-      })
-      .pipe(catchError(this.handleError()));
+
+  getPopularPeople(page: number) {
+    return this.get<PeopleResponse>('person/popular', page);
   }
 
-  getPeopleSocial(id: string | null): Observable<PersonDetail> {
-    return this.http
-      .get<PersonDetail>(`${environment.baseUrlMovie}person/${id}/external_ids`)
-      .pipe(catchError(this.handleError()));
+  getPeopleDetail(id: string) {
+    return this.get<PersonDetail>(`person/${id}`);
   }
 
-  getPeopleMovie(id: string | null): Observable<any> {
-    return this.http
-      .get<any>(`${environment.baseUrlMovie}person/${id}/movie_credits`, {
-        ...this.options,
-        params: this.langParam,
-      })
-      .pipe(catchError(this.handleError()));
+  getPeopleSocial(id: string) {
+    return this.get<Record<string, string | null>>(`person/${id}/external_ids`);
+  }
+
+  getPeopleMovie(id: string) {
+    return this.get<{ cast: TrendingFilm[] }>(`person/${id}/movie_credits`);
+  }
+
+  private get<T>(path: string, page = 1): Observable<T> {
+    return this.http.get<T>(`${environment.baseUrlMovie}${path}`, {
+      params: new HttpParams({ fromObject: { language: 'en-US', page } }),
+    });
   }
 }

@@ -1,53 +1,40 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { BehaviorSubject, map, switchMap } from 'rxjs';
+import { capPages, getFullImageUrl } from 'src/app/core/utils/img.utils';
+import { toLoadState } from 'src/app/core/utils/load-state';
 import { PersonService } from '../../services/person.service';
-import { Person } from 'src/app/core/model/credit';
-import { getFullImageUrl } from 'src/app/core/utils/img.utils';
 
 @Component({
   selector: 'app-cast-list',
   templateUrl: './cast-list.component.html',
   styleUrls: ['./cast-list.component.scss'],
 })
-export class CastListComponent implements OnInit {
-  constructor(private personSerVice: PersonService) {}
-  result!: Person[];
-  currentPage: number = 1;
-  totalPages: number = 0;
-  ngOnInit(): void {
-    this.getListPerson(1);
-  }
-  getListPerson(page: number) {
-    this.personSerVice.getPopularPeople(page).subscribe({
-      next: (res) => {
-        this.result = res.results.map((item) => ({
-          ...item,
-          profile_path: getFullImageUrl(item.profile_path),
-          list_film: item.known_for
-            .map((item) => (item.title ? item.title : item.name))
-            .join(' , '),
-        }));
-        this.totalPages = res.total_pages;
-        console.log('people', this.result);
-      },
-      
-    });
-  }
-  paginate(page: number) {
-    this.currentPage = page;
-    this.getListPerson(page);
-  }
+export class CastListComponent {
+  private readonly page$ = new BehaviorSubject<number>(1);
 
-  nextPage(): void {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-      this.getListPerson(this.currentPage);
-    }
-  }
+  readonly vm$ = this.page$.pipe(
+    switchMap((page) =>
+      this.people.getPopularPeople(page).pipe(
+        map((res) => ({
+          items: res.results.map((person) => ({
+            ...person,
+            profile_path: getFullImageUrl(person.profile_path),
+            list_film: person.known_for
+              .map((work) => work.title || work.name)
+              .join(', '),
+          })),
+          totalPages: capPages(res.total_pages),
+        })),
+        toLoadState(),
+        map((state) => ({ ...state, page }))
+      )
+    )
+  );
 
-  prevPage(): void {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-      this.getListPerson(this.currentPage);
-    }
+  constructor(private people: PersonService) {}
+
+  paginate(page: number): void {
+    this.page$.next(page);
+    window.scrollTo({ top: 0 });
   }
 }

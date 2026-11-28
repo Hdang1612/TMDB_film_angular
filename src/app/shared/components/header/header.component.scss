@@ -1,155 +1,148 @@
 @use "../../../../assets/styles/abtracts/mixin" as *;
 @use "../../../../assets/styles/base/variables" as *;
-.header-container {
-  @include flexbox($justify: center, $align: center);
-  width: 100vw;
-  position: relative;
-  .menu-btn {
-    // margin-right: auto;
-    display: none;
-    img {
-      width: 3rem;
-      height: auto;
-      cursor: pointer;
-    }
+// thanh kính mờ: trong suốt ở đầu trang, mờ dần khi cuộn
+.header-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  background: var(--header-top);
+  border-bottom: 1px solid transparent;
+  transition: transform 0.3s ease, background var(--ease);
+  &.scrolled {
+    background: var(--header-bg);
+    backdrop-filter: blur(16px) saturate(140%);
+    border-bottom-color: var(--border);
+  }
+  &.hide {
+    transform: translateY(-100%);
+  }
+}
+
+.menu-btn {
+  display: none;
+  img {
+    width: 3rem;
+    height: auto;
+    cursor: pointer;
   }
 }
 
 .header {
-  //   background-color: #000;
   @include flexbox($justify: space-between);
-  padding: 2.4rem 0;
-  z-index: 99999;
-  position: fixed;
-  top: 0;
   width: 100%;
   max-width: $maxw-xl;
-  transition: transform 0.3s ease;
+  padding: 1.2rem 1.6rem;
 
-  &__menu {
-    border-radius: 1.2rem;
-    border: 4px solid $black-12;
-    background: $black-06;
-    padding: 1rem;
+  &__logo img {
+    display: block;
+    max-width: 16rem;
   }
-  .menu-container {
-    @include flexbox($gap: 3rem);
-    @include text-style($fweight: 400);
+
+  &__menu .menu-container {
+    @include flexbox($gap: 0.4rem);
+    @include text-style($fsize: 1.5rem, $fweight: 600);
+    padding: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--header-bg);
 
     .menu-item {
-      padding: 1.4rem 0;
       position: relative;
-      a {
-        padding: 1.4rem 2.4rem;
-      }
-
-      &:hover .sub-menu {
+      > a {
         display: block;
-      }
-      .sub-menu {
-        display: none;
-        position: absolute;
-        top: 5rem;
-        width: 16rem;
-        border-radius: 0.8rem;
-        background: $black-30;
-        ul {
-          li {
-            padding: 0.6rem 0;
-            &:hover {
-              background: $black-10;
-            }
-            a {
-              @include text-style($fsize: 1.4rem, $color: $absolute-white);
-            }
-          }
+        padding: 0.8rem 2rem;
+        border-radius: var(--radius-pill);
+        color: var(--text-muted);
+        transition: background var(--ease), color var(--ease);
+        &:hover {
+          color: var(--text);
+          background: var(--accent-soft);
         }
+      }
+      &--active > a {
+        background: var(--accent);
+        color: #fff;
+      }
+      &:hover .sub-menu,
+      &:focus-within .sub-menu {
+        display: block;
       }
     }
   }
 
   &__icon {
-    @include flexbox($gap: 3rem);
+    @include flexbox($gap: 2rem);
     position: relative;
-    .header__search-icon {
-      cursor: pointer;
-      .header__search-box {
-        bottom: -7rem;
-        left: 50%;
-        transform: translateX(-50%);
-        position: absolute;
-        @include flexbox($gap: 1rem);
-        border: 0.1rem solid $grey-65;
-        padding: 1rem;
-        border-radius: 2rem;
-      }
-      input {
-        padding: 6px 10px;
-        font-size: 14px;
-        border-radius: 4px;
-        border: none;
-        outline: none;
-        background: transparent;
-        @include text-style();
-      }
-    }
-    .header__profile-icon {
-      position: relative;
-      cursor: pointer;
-      .profile-menu {
-        position: absolute;
-        top: 3.5rem;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 16rem;
-        border-radius: 0.8rem;
-        background: $black-30;
-        // padding: 2rem;
-        display: none;
-        .profile {
-          padding: 1rem 2rem;
-          cursor: pointer;
-          @include text-style(
-            $fsize: 1.4rem,
-            $color: $absolute-white,
-            $fweight: 700
-          );
-          .view-profile-btn {
-            @include text-style($fsize: 1.4rem, $color: $grey-65);
-          }
-        }
-        ul {
-          li {
-            padding: 1rem 2rem;
-            &:hover {
-              background: $black-10;
-            }
-            a {
-              @include text-style($fsize: 1.4rem, $color: $absolute-white);
-            }
-          }
-        }
-      }
-      img {
-        width: 3.4rem;
-        height: 3.4rem;
-      }
-      &:hover .profile-menu {
-        display: block;
-      }
+  }
+}
+
+// menu xổ xuống, padding-top làm cầu nối để rê chuột không bị đóng
+.sub-menu,
+.profile-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  min-width: 18rem;
+  padding-top: 0.8rem;
+  ul {
+    overflow: hidden;
+    padding: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  li a {
+    display: block;
+    padding: 0.9rem 1.2rem;
+    border-radius: var(--radius-sm);
+    @include text-style($fsize: 1.4rem);
+    cursor: pointer;
+    &:hover {
+      background: var(--surface-2);
     }
   }
 }
-.hide {
-  transform: translateY(-100%);
+
+.header__profile-icon {
+  position: relative;
+  cursor: pointer;
+  border-radius: 50%;
+  > img {
+    display: block;
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+  &:hover .profile-menu,
+  &:focus-within .profile-menu {
+    display: block;
+  }
+  .profile-menu {
+    right: 0;
+  }
+  .profile {
+    padding: 1.2rem 1.6rem;
+    margin-bottom: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    @include text-style($fsize: 1.4rem, $fweight: 700);
+    .view-profile-btn {
+      @include text-style($fsize: 1.2rem, $color: var(--text-muted));
+    }
+  }
 }
 
 .sidebar {
   @include text-style($fsize: 1.4rem);
   width: 30%;
   height: 100vh;
-  background: #111;
-  color: #fff;
+  background: var(--surface);
+  color: var(--text);
   display: flex;
   flex-direction: column;
   position: absolute;
@@ -188,7 +181,7 @@
       cursor: pointer;
 
       > a {
-        color: #fff;
+        color: var(--text);
         text-decoration: none;
         padding: 2rem 3rem;
         @include flexbox($justify: space-between);
@@ -199,14 +192,14 @@
       }
 
       &:hover {
-        background: #222;
+        background: var(--surface-2);
       }
     }
 
     .sidebar__submenu {
       display: none;
       // padding-left: 20px;
-      background: #222;
+      background: var(--surface-2);
       transition: all 0.2s ease;
 
       li {
@@ -215,16 +208,16 @@
           width: 100%;
           padding: 2rem 3rem;
           // padding: 2rem 0;
-          color: #ccc;
+          color: var(--text);
           text-decoration: none;
 
           &:hover {
-            color: #fff;
+            color: var(--text);
             font-weight: 800;
           }
         }
         .active {
-          color: #fff;
+          color: var(--text);
           font-weight: 800;
         }
       }
@@ -246,18 +239,11 @@
 }
 
 @include lg {
-  .header-container {
+  .menu-btn {
+    display: block;
   }
-  .header {
-    .menu-btn {
-      display: block;
-    }
-    // display: none;
-    .header__logo,
-    .header__menu,
-    .header__icon {
-      display: none;
-    }
+  .header__menu {
+    display: none;
   }
 }
 
@@ -278,5 +264,17 @@
   }
   .sidebar-open {
     left: 0 !important;
+  }
+}
+
+@include md {
+  .header .header__logo img {
+    max-width: 14rem;
+  }
+}
+
+@include md {
+  .header .header__icon {
+    gap: 0.8rem;
   }
 }

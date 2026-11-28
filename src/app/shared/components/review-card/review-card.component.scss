@@ -6,8 +6,9 @@
   gap: 1rem;
   width: 100%;
   padding: 2rem 1rem;
-  border: 1px solid $grey-60;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
   //   background-color: #f9f9f9;
   .review-header {
     display: flex;
@@ -27,16 +28,16 @@
         @include text-style(
           $fsize: 1.4rem,
           $fweight: 600,
-          $color: $absolute-white
+          $color: var(--text)
         );
       }
       .sub-info {
-        @include text-style($fsize: 1.2rem, $color: $grey-60);
+        @include text-style($fsize: 1.2rem, $color: var(--text-muted));
         @include flexbox($align: center);
         .rating {
           @include flexbox($align: center, $gap: 0.5rem);
           margin-right: 0.5rem;
-          color: $absolute-white;
+          color: var(--text);
           font-weight: 700;
           img {
             width: 1.6rem;
@@ -47,7 +48,7 @@
     }
   }
   .review-content {
-    @include text-style($fsize: 1.4rem, $color: $absolute-white);
+    @include text-style($fsize: 1.4rem, $color: var(--text));
     margin-top: 1rem;
     line-height: 1.6;
   }
