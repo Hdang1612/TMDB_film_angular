@@ -1,9 +1,17 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Params, Router } from '@angular/router';
-import { BehaviorSubject, combineLatest, map, switchMap, of, tap } from 'rxjs';
-import { MovieService } from 'src/app/features/film/services/movie.service';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { BehaviorSubject, map, Observable, switchMap, tap } from 'rxjs';
+import { AccountList, MediaType } from 'src/app/core/model/media';
 import { TrendingFilm } from 'src/app/core/model/trendingMovie';
-import { getFullImageUrl } from 'src/app/core/utils/img.utils';
+import { MediaService } from 'src/app/core/services/media.service';
+import { capPages, getFullImageUrl } from 'src/app/core/utils/img.utils';
+import { LoadState, toLoadState } from 'src/app/core/utils/load-state';
+
+type FavoriteView = LoadState<{
+  results: TrendingFilm[];
+  totalPages: number;
+  totalItems: number;
+}> & { type: MediaType; page: number };
 
 @Component({
   selector: 'app-favorite',
@@ -11,82 +19,44 @@ import { getFullImageUrl } from 'src/app/core/utils/img.utils';
   styleUrls: ['./favorite.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FavoriteComponent implements OnInit {
-  profile: any;
+export class FavoriteComponent {
+  readonly listType: AccountList = this.route.snapshot.data['listType'];
+  private page$ = new BehaviorSubject<number>(1);
 
-  currentPage$ = new BehaviorSubject<number>(1);
-  loading$ = new BehaviorSubject<boolean>(true);
-
-  listType$ =
-    this.route.parent?.url.pipe(
-      map((params) => params[0]?.path || 'favorite')
-    ) ?? of('favorite');
-
-  type$ = this.route.params.pipe(
-    map((params: Params) => params['type'] ?? 'movie')
+  readonly vm$: Observable<FavoriteView> = this.route.paramMap.pipe(
+    switchMap((params) => {
+      const type: MediaType = params.get('type') === 'tv' ? 'tv' : 'movie';
+      this.page$ = new BehaviorSubject<number>(1);
+      return this.page$.pipe(
+        switchMap((page) =>
+          this.media.getAccountList(this.listType, type, page).pipe(
+            // xoá mục cuối của trang thì lùi về trang trước
+            tap((res) => {
+              if (!res.results.length && page > 1) this.paginate(page - 1);
+            }),
+            map((res) => ({
+              results: res.results.map((m) => ({
+                ...m,
+                poster_path: getFullImageUrl(m.poster_path),
+              })),
+              totalPages: capPages(res.total_pages),
+              totalItems: res.total_results,
+            })),
+            toLoadState(),
+            map((state) => ({ ...state, type, page }))
+          )
+        )
+      );
+    })
   );
 
-  favoriteMovies$ = combineLatest([
-    this.listType$,
-    this.type$,
-    this.currentPage$,
-  ]).pipe(
-    tap(() => this.loading$.next(true)),
-    switchMap(([listType, type, page]) => {
-      const mediaType = type === 'movie' ? 'movies' : 'tv';
-      return listType === 'watchlist'
-        ? this.movieService.getWatchList(mediaType, page)
-        : this.movieService.getFavorite(mediaType, page);
-    }),
-    map((res) => ({
-      results: res.results.map((m: TrendingFilm) => ({
-        ...m,
-        poster_path: getFullImageUrl(m.poster_path),
-      })),
-      totalPages: res.total_pages,
-      totalItems: res.total_results,
-    })),
-    tap(() => this.loading$.next(false))
-  );
+  constructor(private media: MediaService, private route: ActivatedRoute) {}
 
-  constructor(
-    private movieService: MovieService,
-    private route: ActivatedRoute,
-    private router: Router
-  ) {}
-
-  ngOnInit(): void {
-    const stored = localStorage.getItem('userProfile');
-    if (stored) {
-      this.profile = JSON.parse(stored);
-    }
+  paginate(page: number): void {
+    this.page$.next(page);
   }
 
-  paginate(page: number) {
-    this.currentPage$.next(page);
-  }
-
-  nextPage(totalPages: number) {
-    const current = this.currentPage$.value;
-    if (current < totalPages) {
-      this.currentPage$.next(current + 1);
-    }
-  }
-
-  prevPage() {
-    const current = this.currentPage$.value;
-    if (current > 1) {
-      this.currentPage$.next(current - 1);
-    }
-  }
-
-  navigateTo(type: string): void {
-    const listType = this.route.parent?.snapshot.url[0]?.path ?? 'favorite';
-    this.router.navigate(['/u', this.profile.username, listType, type]);
-    this.currentPage$.next(1);
-  }
-
-  onRemoved() {
-    this.currentPage$.next(this.currentPage$.value);
+  reload(): void {
+    this.page$.next(this.page$.value);
   }
 }

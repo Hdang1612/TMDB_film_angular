@@ -1,148 +1,109 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  HostListener,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
-} from '@angular/core';
-import { MovieService } from '../../../features/film/services/movie.service';
-import { TMDBTrailer } from '../../../features/film/models/trailer';
-import { Route, Router } from '@angular/router';
-import {
-  FavoriteReq,
-  MovieState,
-  WatchListReq,
-} from 'src/app/core/model/movieDetail';
+import { Component, Input } from '@angular/core';
+import { map, Observable, of, shareReplay, switchMap, tap } from 'rxjs';
+import { AccountList, MediaType } from 'src/app/core/model/media';
+import { MovieState } from 'src/app/core/model/movieDetail';
 import { GlobalFeedbackService } from 'src/app/core/services/feedback.service';
+import { MediaService } from 'src/app/core/services/media.service';
+import { SessionService } from 'src/app/core/services/session.service';
 
 @Component({
   selector: 'app-film-card',
   templateUrl: './film-card.component.html',
   styleUrls: ['./film-card.component.scss'],
 })
-export class FilmCardComponent implements OnInit {
+export class FilmCardComponent {
   @Input() movie!: any;
   @Input() cardType: 'default' | 'trailer' | 'recommendation' | 'cast' =
     'default';
-  @Input() mediaType: 'movie' | 'tv' = 'movie';
-  @Input() isHorizontal: boolean = false;
-  @Input() isRecommendation: boolean = false;
-  @Output() openMenu = new EventEmitter<void>();
-  trailerKey!: string;
-  isTrailerModalOpen: boolean = false;
-  @Input() isMenuOpen: boolean = false;
-  // @ViewChild('cardContainer', { static: true }) cardContainer!: ElementRef;
+  @Input() mediaType: MediaType = 'movie';
+  trailerKey = '';
+  isTrailerModalOpen = false;
   movieState?: MovieState;
-  isLoadingMovieState = true;
+  busy = false;
+  private state$?: Observable<MovieState>;
+
   constructor(
-    private trailerService: MovieService,
-    private router: Router,
-    private eRef: ElementRef,
+    private media: MediaService,
+    private session: SessionService,
     private feedBack: GlobalFeedbackService
   ) {}
 
-  ngOnInit(): void {}
-  onClickGetTrailer(id: string | null) {
-    this.trailerService.getBestTrailerKey(id).subscribe({
-      next: (key) => {
-        if (key) {
-          this.trailerKey = key;
-          this.isTrailerModalOpen = true;
-        } else {
-          alert('not foundd');
-        }
-      },
-    });
+  get link(): (string | number)[] {
+    return this.cardType === 'cast'
+      ? ['/person', this.movie.id]
+      : ['/', this.mediaType, this.movie.id];
   }
-  get imagePath(): string {
-    if (this.cardType === 'cast') {
-      return this.movie.profile_path;
-    } else if (this.cardType === 'default') {
-      return this.movie.poster_path;
-    }
 
+  get imagePath(): string {
+    if (this.cardType === 'cast') return this.movie.profile_path;
+    if (this.cardType === 'default') return this.movie.poster_path;
     return this.movie.backdrop_path;
   }
 
-  navigate(id: number) {
-    if (this.cardType === 'cast') {
-      this.router.navigate(['/person', id]);
-    } else {
-      this.router.navigate([`/${this.mediaType}`, id]);
-    }
+  get title(): string {
+    return this.movie.title || this.movie.name;
   }
 
-  handleOpenMenu(event: MouseEvent) {
-    console.log('[film-card] clicked menu for id:', this.movie?.id);
-    event.stopPropagation();
-    this.isMenuOpen = true;
-    this.openMenu.emit(this.movie.id);
-    if (!this.movieState) {
-      this.trailerService
-        .getMovieState(this.movie.id, this.mediaType)
-        .subscribe({
-          next: (state) => {
-            // this.openMenu.emit(this.movie.id);
-            this.movieState = state;
-            this.isLoadingMovieState = false;
-          },
-        });
-    }
-    // else {
-    //   this.openMenu.emit(this.movie.id);
-    // }
-  }
-  @HostListener('document:click', ['$event']) // lắng nghe sk click trên trang , sau đó truyền mouse event vào hàm
-  onClickOutside(event: MouseEvent) {
-    if (
-      this.isMenuOpen && //menu đang mở
-      this.eRef.nativeElement && // có Dom element
-      !this.eRef.nativeElement.contains(event.target) // ko click vâo comp card-container
-    ) {
-      this.isMenuOpen = false;
-    }
+  get subtitle(): string {
+    if (this.cardType === 'cast') return this.movie.character;
+    return this.movie.release_date || this.movie.first_air_date;
   }
 
-  toggleFavorite(event: MouseEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    const newState: FavoriteReq = {
-      media_type: this.mediaType,
-      media_id: this.movie.id,
-      favorite: !this.movieState?.favorite,
-    };
-
-    this.trailerService.updateFavorite(newState).subscribe({
-      next: (res) => {
-        if (this.movieState) this.movieState.favorite = newState.favorite;
-        this.feedBack.show(res.status_message, 'success');
-      },
-      error: (err) => {
-        this.feedBack.show(err.error.status_message, 'error');
+  playTrailer(): void {
+    this.media.getBestTrailerKey(this.mediaType, this.movie.id).subscribe({
+      next: (key) => {
+        if (!key) {
+          this.feedBack.show('No trailer available', 'info');
+          return;
+        }
+        this.trailerKey = key;
+        this.isTrailerModalOpen = true;
       },
     });
   }
 
-  toggleWatchlist(event: MouseEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    const newState: WatchListReq = {
-      media_type: this.mediaType,
-      media_id: this.movie.id,
-      watchlist: !this.movieState?.watchlist,
-    };
+  // chỉ hỏi trạng thái favorite / watchlist khi người dùng chạm vào card
+  loadState(): void {
+    if (this.cardType === 'cast' || this.session.signedOut) return;
+    this.ensureState().subscribe({ error: () => {} });
+  }
 
-    this.trailerService.updateWatchList(newState).subscribe({
-      next: (res) => {
-        if (this.movieState) this.movieState.watchlist = newState.watchlist;
-        this.feedBack.show(res.status_message, 'success');
-      },
-      error: (err) => {
-        this.feedBack.show(err.error.status_message, 'error');
-      },
-    });
+  toggle(list: AccountList): void {
+    if (this.busy) return;
+    this.busy = true;
+    this.ensureState()
+      .pipe(
+        switchMap((state) => {
+          const value = !state[list];
+          return this.media
+            .setInList(list, this.mediaType, this.movie.id, value)
+            .pipe(map((res) => ({ res, value })));
+        })
+      )
+      .subscribe({
+        next: ({ res, value }) => {
+          if (this.movieState) this.movieState[list] = value;
+          this.feedBack.show(res.status_message);
+          this.busy = false;
+        },
+        error: (err) => {
+          this.feedBack.show(err.error?.status_message ?? 'Failed', 'error');
+          this.busy = false;
+        },
+      });
+  }
+
+  private ensureState(): Observable<MovieState> {
+    if (this.movieState) return of(this.movieState);
+    this.state$ ??= this.media
+      .getAccountState(this.mediaType, this.movie.id)
+      .pipe(
+        tap({
+          next: (state) => (this.movieState = state),
+          error: () => (this.state$ = undefined),
+        }),
+        shareReplay(1)
+      );
+    return this.state$;
   }
 }

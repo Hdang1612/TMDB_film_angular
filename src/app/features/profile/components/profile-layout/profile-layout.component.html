@@ -1,19 +1,29 @@
 <div class="container">
   <app-header></app-header>
   <div class="content-wrapper">
-    <div class="user-info-header">
-      <div class="container-header">
-        <div class="user-info-img">
-          <img src="assets/images/thumbnail.jpg" alt="" />
-        </div>
-        <div class="user-info-text">
-          <h3 class="user-name">{{ profile.username }}</h3>
+    <ng-container *ngIf="!(session.signedOut$ | async); else signedOut">
+      <div class="user-info-header">
+        <div class="container-header">
+          <div class="user-info-img">
+            <img src="assets/images/thumbnail.jpg" alt="" />
+          </div>
+          <div class="user-info-text">
+            <h3 class="user-name">{{ (session.user$ | async)?.username }}</h3>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="outlet-container">
-      <router-outlet></router-outlet>
-    </div>
+      <div class="outlet-container">
+        <router-outlet></router-outlet>
+      </div>
+    </ng-container>
+    <ng-template #signedOut>
+      <div class="signed-out">
+        <app-state-message message="You are signed out."></app-state-message>
+        <button type="button" class="btn" (click)="session.signIn()">
+          Sign in again
+        </button>
+      </div>
+    </ng-template>
   </div>
   <app-footer></app-footer>
 </div>

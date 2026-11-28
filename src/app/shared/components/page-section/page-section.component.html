@@ -1,106 +1,78 @@
-<div
-  class="section"
-  [ngStyle]="{
-    'margin-bottom': section.dataType === 'text' ? '2rem' : null
-  }"
->
+<section class="section" [class.text-section]="section.dataType === 'text'">
   <div class="section-heading">
-    <div class="section-heading__text">
-      <h2>{{ section.title }}</h2>
-    </div>
-    <ng-container *ngIf="section.btnGroup.length">
-      <div class="section-heading__btn-group">
-        <div
-          *ngFor="let btn of section.btnGroup; let i = index"
-          class="trending-btn"
-          [class.trending-btn--active]="i === activeBtnIndex"
-          (click)="onClickBtn(i)"
-        >
-          {{ btn.label }}
-        </div>
-      </div>
-    </ng-container>
-  </div>
-  <ng-container *ngIf="section.dataType === 'text'">
-    <p class="content-text">{{ section.data[0] }}</p>
-  </ng-container>
-  <div
-    class="scroll-wrapper-container"
-    [class.review-container]="section.dataType === 'social'"
-    *ngIf="section.dataType !== 'text'"
-  >
-    <div class="scroll-wrapper">
-      <div
-        class="section-content"
-        [style.gap]="section.dataType === 'media' ? '0' : '20px'"
+    <h2>{{ section.title }}</h2>
+    <div class="pills" *ngIf="section.btnGroup.length">
+      <button
+        type="button"
+        *ngFor="let btn of section.btnGroup; let i = index"
+        [class.active]="i === (section.activeIndex || 0)"
+        [attr.aria-pressed]="i === (section.activeIndex || 0)"
+        (click)="onClickBtn(i)"
       >
-        <ng-container [ngSwitch]="section.dataType">
-          <ng-container
-            *ngIf="section.data && section.data.length > 0; else noData"
-          >
-            <ng-container class="social-section" *ngSwitchCase="'social'">
-              <ng-container *ngFor="let movie of section.data.slice(0, 2)">
-                <app-review-card [reviewData]="movie"></app-review-card>
-              </ng-container>
-            </ng-container>
-            <ng-container *ngSwitchCase="'media'">
-              <ng-container *ngFor="let movie of section.data.slice(0, 10)">
-                <app-video-card [media]="movie"></app-video-card>
-              </ng-container>
-            </ng-container>
-            <ng-container *ngSwitchDefault>
-              <ng-container>
-                <ng-container *ngFor="let movie of section.data.slice(0, 10)">
-                  <app-film-card
-                    [mediaType]="sectionType === 'tv' ? 'tv' : 'movie'"
-                    [cardType]="section.dataType"
-                    [movie]="movie"
-                    [isMenuOpen]="selectedMenuCardId === movie.id"
-                    (openMenu)="handleOpenMenu($event)"
-                  ></app-film-card>
-                </ng-container>
-                <div
-                  class="view-more-container"
-                  *ngIf="section.data.length > 10"
-                >
-                  <a
-                    class="view-more"
-                    [style.display]="
-                      section.data && section.data.length > 0 ? 'none' : 'block'
-                    "
-                    [routerLink]="
-                      id
-                        ? ['/movie', id, section.dataType]
-                        : ['/movies', section.dataType]
-                    "
-                  >
-                    View more
-                    <img src="assets/icons/arow-right-btn.svg" alt="" />
-                  </a>
-                </div>
-              </ng-container>
-            </ng-container>
-          </ng-container>
-          <ng-template #noData>
-            <div class="no-data-text">
-              {{ noDataTextMap[section.dataType] || "No data" }}
-            </div>
-          </ng-template>
-        </ng-container>
-        <!-- <ng-template #skeletonList>
-          <ng-container *ngFor="let n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]">
-            <app-card-skeleton></app-card-skeleton>
-          </ng-container>
-        </ng-template> -->
-      </div>
+        {{ btn.label }}
+      </button>
     </div>
-  </div>
-  <ng-container *ngIf="section.subNav && section.data && section.data.length">
     <a
-      [routerLink]="['/movie', id, section.dataType]"
-      href=""
       class="sub-nav"
-      >{{ section.subNav }}</a
+      *ngIf="section.subNav && section.data.length"
+      [routerLink]="['/', sectionType, id, section.dataType]"
+      >{{ section.subNav }} &#8250;</a
     >
+  </div>
+
+  <p class="content-text" *ngIf="section.dataType === 'text'">
+    {{ section.data[0] }}
+  </p>
+
+  <app-card-skeleton *ngIf="section.loading" [count]="5"></app-card-skeleton>
+
+  <ng-container *ngIf="section.dataType !== 'text' && !section.loading">
+    <ng-container *ngIf="section.data.length; else noData">
+      <ng-container [ngSwitch]="section.dataType">
+        <div class="season-card" *ngSwitchCase="'season'">
+          <ng-container *ngFor="let season of section.data">
+            <img [src]="season.poster_path" [alt]="season.name" loading="lazy" />
+            <div>
+              <h3>{{ season.name }}</h3>
+              <p class="meta">
+                {{ season.air_date | date : "mediumDate" }} ·
+                {{ season.episode_count }} episodes
+              </p>
+              <p>{{ season.overview }}</p>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="reviews" *ngSwitchCase="'social'">
+          <app-review-card
+            *ngFor="let review of section.data.slice(0, 2)"
+            [reviewData]="review"
+            [movieId]="id"
+            [mediaType]="sectionType"
+          ></app-review-card>
+        </div>
+
+        <app-carousel *ngSwitchCase="'media'">
+          <app-video-card
+            *ngFor="let media of section.data.slice(0, 10)"
+            [media]="media"
+          ></app-video-card>
+        </app-carousel>
+
+        <app-carousel *ngSwitchDefault>
+          <app-film-card
+            *ngFor="let movie of section.data.slice(0, 15)"
+            [mediaType]="sectionType"
+            [cardType]="section.dataType"
+            [movie]="movie"
+          ></app-film-card>
+        </app-carousel>
+      </ng-container>
+    </ng-container>
+    <ng-template #noData>
+      <p class="no-data-text">
+        {{ noDataTextMap[section.dataType] || "No data" }}
+      </p>
+    </ng-template>
   </ng-container>
-</div>
+</section>

@@ -1,55 +1,77 @@
-<form [formGroup]="filterForm" class="filter-container">
-  <div *ngFor="let section of filterSections" class="section">
-    <div class="section-name">
-      <p>{{ section.title }}</p>
-      <img
-        class="section-toggle"
-        (click)="toggleSection(section)"
-        [class.rotate]="section.isOpen"
-        [src]="section.icon"
-        alt=""
-      />
-    </div>
+<div class="toolbar">
+  <label class="sort">
+    <span>Sort</span>
+    <select #sort [value]="value.sort" (change)="update({ sort: sort.value })">
+      <option
+        *ngFor="let option of sortOptions"
+        [value]="option.value"
+        [selected]="option.value === value.sort"
+      >
+        {{ option.label }}
+      </option>
+    </select>
+  </label>
 
-    <ng-container *ngIf="section.isOpen">
-      <div class="section-content" *ngFor="let item of section.content">
-        <p class="sub-name">{{ item.label }}</p>
+  <button
+    type="button"
+    class="chip"
+    [attr.aria-expanded]="isPanelOpen"
+    (click)="isPanelOpen = !isPanelOpen"
+  >
+    More filters
+    <span class="count" *ngIf="activeCount">{{ activeCount }}</span>
+  </button>
 
-        <ng-container [ngSwitch]="item.type">
-          <app-input-select
-            *ngSwitchCase="'select'"
-            [item]="item"
-            [group]="filterForm"
-          ></app-input-select>
+  <button type="button" class="reset" *ngIf="isDirty" (click)="reset()">
+    Clear all
+  </button>
+</div>
 
-          <app-input-radio
-            *ngSwitchCase="'radio'"
-            [item]="item"
-            [group]="filterForm"
-          ></app-input-radio>
+<div class="scrim" *ngIf="isPanelOpen" (click)="closePanel()"></div>
+<div class="panel" *ngIf="isPanelOpen" role="dialog" aria-label="More filters">
+  <label>
+    From
+    <input
+      type="date"
+      #from
+      [value]="value.from"
+      (change)="update({ from: from.value })"
+    />
+  </label>
+  <label>
+    To
+    <input
+      type="date"
+      #to
+      [value]="value.to"
+      (change)="update({ to: to.value })"
+    />
+  </label>
+  <label>
+    Original language
+    <select #language (change)="update({ language: language.value })">
+      <option value="">Any</option>
+      <option
+        *ngFor="let item of languages$ | async"
+        [value]="item.code"
+        [selected]="item.code === value.language"
+      >
+        {{ item.name }}
+      </option>
+    </select>
+  </label>
+  <button type="button" class="btn" (click)="closePanel()">Done</button>
+</div>
 
-          <app-input-date-range
-            *ngSwitchCase="'date-range'"
-            [item]="item"
-            [group]="filterForm"
-          ></app-input-date-range>
-
-          <app-input-multi-select
-            *ngSwitchCase="'multi-select'"
-            [item]="item"
-            [group]="filterForm"
-            (genreToggled)="toggleGenre($event.name, $event.value)"
-          ></app-input-multi-select>
-
-          <app-input-text
-            *ngSwitchCase="'input'"
-            [item]="item"
-            [group]="filterForm"
-          ></app-input-text>
-        </ng-container>
-      </div>
-    </ng-container>
-  </div>
-
-  <div (click)="onSearch()" class="search-btn">Search</div>
-</form>
+<div class="genres" role="group" aria-label="Genres">
+  <button
+    type="button"
+    class="chip"
+    *ngFor="let genre of genres$ | async"
+    [class.active]="value.genres.includes(genre.id)"
+    [attr.aria-pressed]="value.genres.includes(genre.id)"
+    (click)="toggleGenre(genre.id)"
+  >
+    {{ genre.name }}
+  </button>
+</div>

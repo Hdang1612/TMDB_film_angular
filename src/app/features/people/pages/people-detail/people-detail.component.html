@@ -1,18 +1,24 @@
 <div class="container">
-  <div class="people-detail-container">
-    <div class="sub-detail">
-      <app-sub-info-sidebar
-        [config]="subInfoSidebarConfig"
-      ></app-sub-info-sidebar>
+  <ng-container *ngIf="vm$ | async as vm">
+    <app-loading *ngIf="vm.loading"></app-loading>
+    <app-state-message
+      *ngIf="vm.error"
+      message="Could not load this person."
+      [retryable]="true"
+      (retry)="retry()"
+    ></app-state-message>
+
+    <div class="people-detail-container" *ngIf="vm.data as view">
+      <div class="sub-detail">
+        <app-sub-info-sidebar [config]="view.sidebar"></app-sub-info-sidebar>
+      </div>
+      <div class="main-detail">
+        <h2 class="detail-name">{{ view.name }}</h2>
+        <app-page-section
+          *ngFor="let section of view.sections"
+          [section]="section"
+        ></app-page-section>
+      </div>
     </div>
-    <div class="main-detail">
-      <h2 class="detail-name">
-        {{ detail?.name }}
-      </h2>
-      <app-page-section
-        *ngFor="let section of detailSection"
-        [section]="section"
-      ></app-page-section>
-    </div>
-  </div>
+  </ng-container>
 </div>

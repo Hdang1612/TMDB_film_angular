@@ -1,0 +1,50 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <app-loading *ngIf="vm.loading"></app-loading>
+  <app-state-message
+    *ngIf="vm.error"
+    message="Could not load cast and crew."
+    [retryable]="true"
+    (retry)="retry()"
+  ></app-state-message>
+
+  <div class="content" *ngIf="vm.data as data">
+    <div class="cast-cotainer">
+      <h2 class="cast-title title">
+        Cast <span>{{ data.cast.length }}</span>
+      </h2>
+      <div class="cast-list list">
+        <p *ngIf="!data.cast.length">No cast information available.</p>
+        <a
+          class="cast-item"
+          *ngFor="let cast of data.cast"
+          [routerLink]="['/person', cast.id]"
+        >
+          <img [src]="cast.profile_path" [alt]="cast.name" loading="lazy" />
+          <div class="cast-info">
+            <p class="cast-name">{{ cast.name }}</p>
+            <p class="cast-character cast-sub">{{ cast.character }}</p>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="crew-cotainer">
+      <h2 class="cast-title title">
+        Crew <span>{{ data.crew.length }}</span>
+      </h2>
+      <div class="crew-list list">
+        <p *ngIf="!data.crew.length">No crew information available.</p>
+        <a
+          class="cast-item"
+          *ngFor="let crew of data.crew"
+          [routerLink]="['/person', crew.id]"
+        >
+          <img [src]="crew.profile_path" [alt]="crew.name" loading="lazy" />
+          <div class="cast-info">
+            <p class="cast-name">{{ crew.name }}</p>
+            <p class="cast-character cast-sub">{{ crew.department }}</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</ng-container>

@@ -5,7 +5,7 @@ export function getBackdropGradientFromImage(
 ): void {
   const img = new Image();
   img.crossOrigin = 'Anonymous';
-  img.src = imageUrl;
+  img.src = `${imageUrl}?cors`;
 
   img.onload = () => {
     try {

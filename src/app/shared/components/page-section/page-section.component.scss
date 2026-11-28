@@ -1,142 +1,93 @@
-@use "../../../../assets/styles/abtracts/mixin" as *;
-@use "../../../../assets/styles/base/variables" as *;
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
 .section {
-  @include flexbox($direction: column, $align: flex-start, $gap: 2rem);
-  margin-bottom: 8rem;
-  // .editor-grid {
-  //   width: 100%;
-  //   display: grid;
-  //   grid-template-columns: 1fr 1fr;
-  //   gap: 1rem 3rem;
-  // }
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: 5.6rem;
+  min-width: 0;
+}
+.text-section {
+  margin-bottom: 2rem;
 }
 .section-heading {
-  @include flexbox();
-  &__text {
-    @include text-style($color: $absolute-white, $fsize: 1.8rem);
-    margin-right: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  h2 {
+    font-size: 2.2rem;
+    font-weight: 800;
   }
-  &__btn-group {
-    @include flexbox();
-    @include text-style($fweight: 600);
-    border: 1px solid $absolute-white;
-    border-radius: 3rem;
-
-    //   overflow: hidden;
-    .trending-btn {
-      // border: 1px solid $absolute-white;
-      border-radius: 3rem;
-      padding: 0.4rem 2rem;
-      cursor: pointer;
-      &--active {
-        background: $absolute-white;
-        color: $absolute-black;
-      }
+}
+.pills {
+  display: flex;
+  gap: 0.4rem;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  button {
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 0.6rem 1.4rem;
+    cursor: pointer;
+    transition: background var(--ease), color var(--ease);
+    &:hover {
+      color: var(--text);
+    }
+    &.active {
+      background: var(--accent);
+      color: #fff;
     }
   }
 }
-.content-text {
-  @include text-style($fsize: 1.4rem, $fweight: 400);
-}
-.scroll-wrapper-container {
-  width: 100%;
-  position: relative;
-  // overflow: hidden;
-  .scroll-wrapper {
-    overflow-x: auto;
-    width: 100%;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    padding-bottom: 3rem;
-    // position: relative;
-
-    &::-webkit-scrollbar {
-      height: 8px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: transparent;
-      border-radius: 4px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      border-radius: 10px;
-      background-color: $grey-60;
-    }
-
-    .section-content {
-      @include flexbox($gap: 2rem);
-      app-review-card {
-        width: 100%;
-      }
-      .no-data-text {
-        width: 100%;
-        @include text-style();
-      }
-    }
-
-    .view-more-container {
-      padding: 0 4rem;
-      .view-more {
-        width: 12rem;
-        @include text-style($fweight: 600, $fsize: 1.6rem);
-        @include flexbox($align: center, $justify: center);
-        display: inline-flex;
-        color: $absolute-white;
-        gap: 0.5rem;
-        margin-top: 2rem;
-        cursor: pointer;
-        img {
-          width: 2rem;
-          height: 2rem;
-        }
-        &:hover {
-          color: $grey-60;
-        }
-      }
-    }
-  }
-  &::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 8rem;
-    height: 100%;
-    background: linear-gradient(to right, transparent, $black-08);
-    pointer-events: none;
-  }
-
-  &.review-container {
-    .section-content {
-      flex-direction: column !important;
-    }
-    &::after {
-      display: none;
-    }
-  }
-}
-
 .sub-nav {
-  @include text-style($fweight: 600);
-}
-
-@include lg {
-  .section {
-    margin-bottom: 4rem;
-    .section-heading {
-      &__text {
-        @include text-style($color: $absolute-white, $fsize: 1.4rem);
-        margin-right: 2rem;
-      }
-      &__btn-group {
-        .trending-btn {
-          // border: 1px solid $absolute-white;
-          border-radius: 3rem;
-          padding: 0.2rem 1.4rem;
-          cursor: pointer;
-        }
-      }
-    }
+  margin-left: auto;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  &:hover {
+    color: var(--text);
   }
+}
+.content-text,
+.no-data-text {
+  font-size: 1.4rem;
+  line-height: 1.6;
+}
+.no-data-text {
+  color: var(--text-muted);
+}
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+.season-card {
+  display: flex;
+  gap: 1.6rem;
+  align-items: flex-start;
+  padding: 1.6rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 1.4rem;
+  line-height: 1.5;
+  img {
+    width: 10rem;
+    border-radius: var(--radius-sm);
+  }
+}
+.meta {
+  color: var(--text-muted);
 }

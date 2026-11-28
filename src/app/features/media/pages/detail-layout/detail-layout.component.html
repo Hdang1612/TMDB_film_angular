@@ -1,0 +1,10 @@
+<div class="cast-list-container">
+  <app-detail-header
+    *ngIf="id$ | async as id"
+    [id]="id"
+    [mediaType]="mediaType"
+  ></app-detail-header>
+  <div class="content">
+    <router-outlet></router-outlet>
+  </div>
+</div>

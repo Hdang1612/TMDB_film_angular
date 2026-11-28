@@ -12,14 +12,22 @@ const routes: Routes = [
         path: 'favorite',
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'movie' },
-          { path: ':type', component: FavoriteComponent },
+          {
+            path: ':type',
+            component: FavoriteComponent,
+            data: { listType: 'favorite' },
+          },
         ],
       },
       {
         path: 'watchlist',
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'movie' },
-          { path: ':type', component: FavoriteComponent },
+          {
+            path: ':type',
+            component: FavoriteComponent,
+            data: { listType: 'watchlist' },
+          },
         ],
       },
     ],

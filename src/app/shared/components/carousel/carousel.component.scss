@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+.viewport {
+  overflow: hidden;
+}
+.container {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.6rem;
+  touch-action: pan-y pinch-zoom;
+}
+:host ::ng-deep .container > * {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.arrow {
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 4.4rem;
+  height: 4.4rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 2.8rem;
+  line-height: 1;
+  padding-bottom: 0.4rem;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transition: opacity var(--ease), background var(--ease);
+  &:hover {
+    background: var(--accent);
+  }
+  &[hidden] {
+    display: none;
+  }
+}
+.prev {
+  left: -1.2rem;
+}
+.next {
+  right: -1.2rem;
+}
+:host:hover .arrow,
+.arrow:focus-visible {
+  opacity: 1;
+}
+// cảm ứng thì vuốt, không cần mũi tên
+@media (hover: none) {
+  .arrow {
+    display: none;
+  }
+}

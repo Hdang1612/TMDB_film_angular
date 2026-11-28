@@ -12,11 +12,10 @@ import { Router } from '@angular/router';
 export class ReviewCardComponent implements OnInit {
   @Input() reviewData!: Review;
   @Input() movieId!: string | null;
+  @Input() mediaType: 'movie' | 'tv' = 'movie';
   @Input() type: 'full' | 'default' = 'default';
-  baseUrlImg = environment.baseUrlImg;
   avt: string = '';
   rating: number = 0;
-  Object: any;
   constructor(private router: Router) {}
 
   ngOnInit(): void {
@@ -26,12 +25,11 @@ export class ReviewCardComponent implements OnInit {
       : environment.tempFemaleUserUrlImg;
 
     this.rating = author?.rating != null ? author.rating * 10 : 0;
-    // console.log('data review', this.reviewData);
   }
   navigate() {
     if (this.type === 'default') {
       this.router.navigate(['/review', this.reviewData.id], {
-        queryParams: { movieId: this.movieId },
+        queryParams: { movieId: this.movieId, mediaType: this.mediaType },
       });
     }
   }

@@ -2,11 +2,12 @@
   class="media-card-container"
   *ngIf="media"
   [style.cursor]="media.type === 'video' ? 'pointer' : 'default'"
-  (click)="media.type === 'video' ? onClickGetTrailer(media.key) : null"
+  (click)="media.type === 'video' ? play(media.key) : null"
 >
   <img
     class="media-thumbnail"
-    [src]="getYoutubeThumbnail()"
+    [src]="thumbnail"
+    loading="lazy"
     alt="Media Thumbnail"
   />
   <div class="media-overlay" *ngIf="media.type === 'video'">

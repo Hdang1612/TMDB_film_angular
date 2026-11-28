@@ -31,3 +31,14 @@
     }
   }
 }
+
+.media-card-container {
+  min-width: 12rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+@media (max-width: 768px) {
+  .media-card-container {
+    height: 18rem;
+  }
+}

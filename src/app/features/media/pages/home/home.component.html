@@ -1,0 +1,9 @@
+<app-hero></app-hero>
+
+<div class="home-content">
+  <app-page-section
+    *ngFor="let section of homeSection"
+    [section]="section"
+    (btnClick)="loadList(section.key, $event)"
+  ></app-page-section>
+</div>

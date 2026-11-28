@@ -1,101 +1,130 @@
-@use "../../../../assets/styles/abtracts/mixin" as *;
-@use "../../../../assets/styles/base/variables" as *;
-.filter-container {
-  //   width: 25%;
-  .section {
-    border: 1px solid $black-30;
-    border-radius: 0.8rem;
-    box-shadow: 0 2rem 2rem rgba(253, 252, 252, 0.1);
-    margin-bottom: 2rem;
-    .section-name {
-      @include flexbox($align: center, $justify: space-between);
-      @include text-style($fsize: 2rem, $fweight: 700, $color: $absolute-white);
-      padding: 1.4rem 1.6rem;
-      border-bottom: 1px solid $black-15;
-      img {
-        width: 2rem;
-        height: 2rem;
-      }
-      .section-toggle {
-        cursor: pointer;
-        transition: all 0.2s ease-in-out;
-      }
-      .rotate {
-        transform: rotate(-180deg);
-      }
-    }
-    .section-content {
-      border-bottom: 1px solid $black-15;
-      padding: 1.4rem 1.6rem;
-      @include flexbox($gap: 1.2rem, $direction: column, $align: flex-start);
-      .sub-name {
-        @include text-style(
-          $fsize: 1.6rem,
-          $fweight: 300,
-          $color: $absolute-white
-        );
-        margin-bottom: 1rem;
-      }
-      .date-container {
-        width: 100%;
-        @include flexbox($justify: space-between, $align: center);
-        label {
-          @include text-style($fsize: 1.4rem, $color: $grey-60);
-        }
-        input {
-          width: 60%;
-          padding: 0.6rem;
-        }
-      }
-      label {
-        @include flexbox($align: center, $gap: 0.6rem);
-      }
-
-      input[type="text"],
-      input[type="date"] {
-        width: 100%;
-        padding: 0.8rem 1rem;
-        font-size: 1.4rem;
-        border: 1px solid $grey-60;
-        border-radius: 0.6rem;
-        background-color: $black-10;
-        color: $absolute-white;
-        outline: none;
-        transition: border-color 0.2s ease;
-
-        &:focus {
-          border-color: $absolute-white;
-        }
-
-        &::placeholder {
-          color: $grey-60;
-        }
-      }
-      select {
-        width: 100%;
-        padding: 0.8rem 1rem;
-        font-size: 1.4rem;
-        border: 1px solid $grey-60;
-        border-radius: 0.6rem;
-        background-color: $black-10;
-        color: $absolute-white;
-        outline: none;
-        appearance: none;
-
-        option {
-          background-color: $black-10;
-          color: $absolute-white;
-        }
-      }
-    }
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  position: relative;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 1.3rem;
+}
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--text-muted);
+}
+select,
+input {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 0.8rem 1rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.3rem;
+  font-weight: 600;
+  padding: 0.7rem 1.4rem;
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease);
+  &:hover {
+    border-color: var(--text-muted);
   }
-  .search-btn {
-    width: 100%;
-    border-radius: 3rem;
-    @include flexbox($justify: center, $align: center);
-    padding: 1.2rem 0;
-    background: $grey-60;
-    @include text-style($fsize: 1.6rem, $fweight: 600, $color: $absolute-white);
-    cursor: pointer;
+  &.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+}
+.count {
+  min-width: 1.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.1rem;
+}
+.reset {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.panel {
+  position: absolute;
+  top: 5rem;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  width: 30rem;
+  padding: 1.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 1.3rem;
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .btn {
+    justify-content: center;
+    padding: 1rem;
+  }
+}
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+// mobile: bảng trượt từ dưới lên, chip thể loại cuộn ngang
+@media (max-width: 768px) {
+  .genres {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+  }
+  .scrim {
+    z-index: 100000;
+    background: rgba(0, 0, 0, 0.6);
+  }
+  .panel {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    right: 0;
+    z-index: 100001;
+    width: auto;
+    border-radius: var(--radius) var(--radius) 0 0;
+    animation: slide-up 0.25s ease;
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
   }
 }

@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { components } from './components';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
@@ -19,6 +19,5 @@ const MODULES = [
   declarations: [...COMPONENTS, ...PIPES],
   imports: [...MODULES],
   exports: [...COMPONENTS, ...PIPES, ...MODULES],
-  providers: [DatePipe],
 })
 export class SharedModule {}

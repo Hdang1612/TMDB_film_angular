@@ -1,3 +1,5 @@
+import { Season } from './media';
+
 export interface MovieDetail {
   adult: boolean;
   backdrop_path: string | null;
@@ -27,6 +29,9 @@ export interface MovieDetail {
   vote_count: number;
   name?: string;
   first_air_date?: string;
+  number_of_seasons?: number;
+  seasons?: Season[];
+  last_episode_to_air?: { season_number: number } | null;
 }
 
 export interface BelongsToCollection {

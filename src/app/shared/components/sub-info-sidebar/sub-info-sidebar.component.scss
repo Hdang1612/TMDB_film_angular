@@ -13,30 +13,30 @@
     @include flexbox($direction: row, $align: center, $gap: 2rem);
     a {
       @include text-style($fsize: 1.4rem, $fweight: 600);
-      color: $absolute-white;
+      color: var(--text);
       img {
         width: 3rem;
         height: 3rem;
       }
       &:hover {
-        color: $grey-60;
+        color: var(--text-muted);
       }
     }
   }
   .info-item {
     .label {
       @include text-style($fsize: 1.6rem, $fweight: 600);
-      color: $absolute-white;
+      color: var(--text);
       margin-bottom: 0.8rem;
     }
     p {
       @include text-style($fsize: 1.4rem, $fweight: 400);
-      color: $absolute-white;
+      color: var(--text);
     }
   }
   .label {
     @include text-style($fsize: 1.6rem, $fweight: 600);
-    color: $absolute-white;
+    color: var(--text);
     margin-bottom: 0.8rem;
   }
   .keyword-container {
@@ -46,7 +46,7 @@
     .keyword-tag {
       padding: 0.4rem 1rem;
       @include text-style($fsize: 1.2rem, $fweight: 400);
-      background-color: $grey-60;
+      background-color: var(--surface-2);
       border-radius: 0.4rem;
       cursor: pointer;
     }

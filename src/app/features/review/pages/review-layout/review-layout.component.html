@@ -1,7 +1,11 @@
-<div class="review-container" *ngIf="movie">
-  <div class="film-img">
-    <img src="{{ movie.poster_path }}" alt="" />
-    <p class="film-name">{{ movie.title }} ({{ movie.release_date }})</p>
+<app-header></app-header>
+<div class="review-container">
+  <div class="film-img" *ngIf="movie$ | async as movie">
+    <a [routerLink]="movie.link">
+      <img [src]="movie.poster" [alt]="movie.title" />
+      <p class="film-name">{{ movie.title }}</p>
+      <p class="film-date">{{ movie.date | date : "longDate" }}</p>
+    </a>
   </div>
   <div class="content">
     <router-outlet></router-outlet>

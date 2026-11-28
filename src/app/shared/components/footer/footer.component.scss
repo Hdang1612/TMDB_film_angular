@@ -1,101 +1,43 @@
-@use "../../../../assets/styles/abtracts/mixin" as *;
-@use "../../../../assets/styles/base/variables" as *;
-.footer-container {
-  width: 100%;
-  @include flexbox($justify: center);
-  background: $black-06;
+:host {
+  display: block;
 }
 .footer {
-  @include flexbox(
-    $direction: column,
-    $gap: 10rem,
-    $justify: flex-start,
-    $align: flex-start
-  );
-  padding: 10rem 0;
-  width: 100%;
-  max-width: $maxw-xl;
-
-  &__grid {
-    width: 100%;
-    @include flexbox($justify: space-between, $align: flex-start);
-  }
-  &__title {
-    @include text-style($fsize: 2rem, $fweight: 800, $color: $absolute-white);
-    margin-bottom: 2.4rem;
-  }
-  ul {
-    @include flexbox($direction: column, $gap: 1.4rem, $align: flex-start);
-  }
-  &__item {
-    @include text-style($fsize: 1.8rem);
-    cursor: pointer;
-    &:hover {
-      color: $grey-65;
-    }
-  }
-  &__icons {
-    @include flexbox($gap: 2rem);
-    .icon-btn {
-      cursor: pointer;
-      &:hover {
-        opacity: 0.7;
-      }
-    }
-  }
-  &__policy {
-    border-top: 0.1rem solid #262626;
-    width: 100%;
-    padding-top: 2.4rem;
-    @include text-style();
-    @include flexbox($justify: space-between);
-    .policy-nav ul {
-      @include flexbox($gap: 2rem);
-      li :hover {
-        color: $absolute-white;
-      }
-    }
+  margin-top: 4rem;
+  padding: 3.2rem 1.6rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.inner,
+.legal {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.logo img {
+  display: block;
+  width: 14rem;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.4rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  a:hover {
+    color: var(--accent);
   }
 }
-
-@include xl {
-  .footer {
-    max-width: $maxw-lg;
-    &__grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 3rem;
-    }
-  }
-}
-@include md {
-  .footer {
-    max-width: $maxw-md;
-    padding: 5rem 0;
-    gap: 3rem;
-    &__grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    &__title {
-      margin-bottom: 1rem;
-    }
-    &__policy {
-      @include text-style($fsize: 1.2rem);
-    }
-  }
-}
-@include sm {
-  .footer {
-    max-width: $maxw-sm;
-    &__grid {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-    }
-    &__policy {
-      @include flexbox($direction: column, $gap: 2rem, $align: flex-start);
-    }
+.legal {
+  margin-top: 2.4rem;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  a {
+    text-decoration: underline;
   }
 }

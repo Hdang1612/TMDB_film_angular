@@ -1,5 +1,14 @@
-<app-review-card
-  *ngIf="detail"
-  [reviewData]="detail"
-  [type]="'full'"
-></app-review-card>
+<ng-container *ngIf="vm$ | async as vm">
+  <app-loading *ngIf="vm.loading"></app-loading>
+  <app-state-message
+    *ngIf="vm.error"
+    message="Could not load this review."
+    [retryable]="true"
+    (retry)="retry()"
+  ></app-state-message>
+  <app-review-card
+    *ngIf="vm.data as review"
+    [reviewData]="review"
+    type="full"
+  ></app-review-card>
+</ng-container>

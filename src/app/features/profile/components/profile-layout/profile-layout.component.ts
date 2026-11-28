@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { SessionService } from 'src/app/core/services/session.service';
 
 @Component({
   selector: 'app-profile-layout',
@@ -6,13 +7,9 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./profile-layout.component.scss'],
 })
 export class ProfileLayoutComponent implements OnInit {
-  constructor() {}
-  profile: any;
+  constructor(public session: SessionService) {}
+
   ngOnInit(): void {
-    const stored = localStorage.getItem('userProfile');
-    if (stored) {
-      this.profile = JSON.parse(stored);
-    }
-    console.log(this.profile);
+    this.session.load();
   }
 }

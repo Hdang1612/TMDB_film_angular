@@ -19,13 +19,13 @@
         @include text-style(
           $fsize: $heading-h3,
           $fweight: 800,
-          $color: $absolute-white
+          $color: var(--text)
         );
         span {
           @include text-style(
             $fsize: $heading-h4,
             $fweight: 600,
-            $color: $grey-65
+            $color: var(--text-muted)
           );
         }
         margin-bottom: 2rem;
@@ -33,16 +33,22 @@
       .nav {
         @include flexbox($gap: 0.8rem, $align: center);
 
-        color: $absolute-white;
+        color: var(--text);
         border: 0;
         img {
           width: 1.6rem;
           height: 1.6rem;
         }
         p {
-          @include text-style($fsize: 1.6rem, $fweight: 600, $color: $grey-65);
+          @include text-style($fsize: 1.6rem, $fweight: 600, $color: var(--text-muted));
         }
       }
     }
   }
+}
+
+.movie-info {
+  padding-left: 1.6rem;
+  padding-right: 1.6rem;
+  padding-top: 9rem;
 }
